@@ -6,12 +6,15 @@ using Humanizer;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 #nullable enable
 namespace CCEnvs.UnityX.Components
 {
+    [InitializeOnLoad]
     [DisallowMultipleComponent]
     public sealed class PersistentID : CCBehaviour
     {
@@ -33,17 +36,25 @@ namespace CCEnvs.UnityX.Components
                 Unregister(this.value);
 
                 if (value != 0)
-                {
                     Register(value);
-                    this.value = value;
-                }
+
+                this.value = value;
             }
+        }
+
+        public bool HasValue => Value != 0;
+
+        static PersistentID()
+        {
+            SceneManager.activeSceneChanged += (_, _) => RefillUsed();
         }
 
         protected override void Awake()
         {
             base.Awake();
-            Value = GetNextID();
+
+            if (!HasValue)
+                Value = GetNextID();
         }
 
         protected override void OnDestroy()
@@ -115,6 +126,15 @@ namespace CCEnvs.UnityX.Components
         private static void OnInstall()
         {
             used.Clear();
+        }
+
+        private static void RefillUsed()
+        {
+            used.Clear();
+            if (isUsedExpired)
+                foreach (var persistentID in GameObjectQuery.World.Components<PersistentID>())
+                    if (persistentID.value != 0)
+                        used.Add(persistentID.value);
         }
     }
 }

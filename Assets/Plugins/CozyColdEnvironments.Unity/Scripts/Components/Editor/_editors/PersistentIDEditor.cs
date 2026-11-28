@@ -45,7 +45,7 @@ namespace CCEnvs.UnityX.Components.Editr
         {
             var id = target.CastTo<PersistentID>();
             PersistentID.Unregister(id.Value);
-            id.value = null;
+            id.Value = 0;
         }
     }
 }

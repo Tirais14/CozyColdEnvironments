@@ -123,6 +123,14 @@ namespace CCEnvs.Collections
             return !(left == right);
         }
 
+        public static implicit operator InlinedList8<T>(T item)
+        {
+            return new InlinedList8<T>()
+            {
+                item
+            };
+        }
+
         public void Add(T item)
         {
             ThrowOnCapacityZero();

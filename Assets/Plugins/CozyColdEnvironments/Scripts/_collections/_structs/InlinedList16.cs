@@ -164,6 +164,23 @@ namespace CCEnvs.Collections
             return !(left == right);
         }
 
+        public static implicit operator InlinedList16<T>(T item)
+        {
+            return new InlinedList16<T>()
+            {
+                item
+            };
+        }
+
+        public static implicit operator InlinedList16<T>(InlinedList8<T> other)
+        {
+            var results = new InlinedList16<T>();
+            for (int i = 0; i < other.Length; i++)
+                results.Add(other[i]);
+
+            return results;
+        }
+
         public void Add(T item)
         {
             ThrowOnCapacityZero();
