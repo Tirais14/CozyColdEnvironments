@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CCEnvs.Unity.D3.Controllers
 {
     [DisallowMultipleComponent]
-    public class ThirdPersonControllerInputBinder : BasePersonControllerInputBinder
+    public class ThirdPersonControllerInputController : BasePersonControllerInputController
     {
     
     }

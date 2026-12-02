@@ -1,8 +1,9 @@
+using CCEnvs.UnityX.ComponentInjections;
 using CCEnvs.UnityX.Components;
 using CCEnvs.UnityX.EditorSerialization;
-using CCEnvs.UnityX.ComponentInjections;
 using R3;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 #nullable enable
 namespace CCEnvs.UnityX.D3
@@ -144,6 +145,11 @@ namespace CCEnvs.UnityX.D3
 
         public Observable<Vector3> ObserveTravelDistance() => lastTravelDistance;
 
+        protected virtual Vector3 ResolveDirection(Vector3 moveDirection)
+        {
+            return cTransform.right * moveDirection.x + cTransform.forward * moveDirection.z;
+        }
+
         private void RaycastSurface()
         {
             IsGrounded = Physics.CheckSphere(
@@ -191,7 +197,7 @@ namespace CCEnvs.UnityX.D3
 
         private void ApplyMoveDirection()
         {
-            var dir = cTransform.right * moveDirection.x + cTransform.forward * moveDirection.z;
+            var dir = ResolveDirection(moveDirection);
             var moveSpeed = ResolveMoveSpeed();
             var motion = moveSpeed * Time.deltaTime * dir;
             var preivousPos = cTransform.position;

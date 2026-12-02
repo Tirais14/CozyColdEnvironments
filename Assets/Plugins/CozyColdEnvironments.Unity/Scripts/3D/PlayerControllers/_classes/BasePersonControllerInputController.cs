@@ -10,7 +10,7 @@ using UnityEngine;
 namespace CCEnvs.Unity.D3.Controllers
 {
     [DisallowMultipleComponent]
-    public abstract class BasePersonControllerInputBinder : CCBehaviour
+    public abstract class BasePersonControllerInputController : CCBehaviour
     {
         [SerializeField]
         protected InputActionRxReference<Vector2> lookInputAction;

@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 namespace CCEnvs.UnityX.D3
 {
     [DisallowMultipleComponent]
-    public class CharControllerInputBinder : CCBehaviour
+    public class CharControllerInputController : CCBehaviour
     {
         [Header("Input Actions")]
         [Space(6f)]
