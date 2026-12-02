@@ -1,10 +1,11 @@
 using CCEnvs.Disposables;
-using CCEnvs.UnityX.Components;
 using CCEnvs.UnityX.ComponentInjections;
+using CCEnvs.UnityX.Components;
 using CCEnvs.UnityX.InputSystem.Rx;
 using R3;
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 #nullable enable
 namespace CCEnvs.UnityX.D3
@@ -105,6 +106,21 @@ namespace CCEnvs.UnityX.D3
             TryBindRunIA();
         }
 
+        protected virtual void OnJumpIA(InputAction.CallbackContext context)
+        {
+            charController.Jump();
+        }
+
+        protected virtual void OnMoveIA(Vector2 inputValue)
+        {
+            charController.MoveByInput(inputValue);
+        }
+
+        protected virtual void OnRunIA()
+        {
+            charController.Run();
+        }
+
         private void TryBindJumpIA()
         {
             CCDisposable.Dispose(ref jumpIABinding);
@@ -113,11 +129,7 @@ namespace CCEnvs.UnityX.D3
                 return;
 
             jumpIABinding = JumpIA.ObservePerformed()
-                .Subscribe(this,
-                static (_, @this) =>
-                {
-                    @this.charController.Jump();
-                });
+                .Subscribe(OnJumpIA);
         }
 
         private void TryBindRunIA()
@@ -127,36 +139,25 @@ namespace CCEnvs.UnityX.D3
             if (RunIA == null)
                 return;
 
-            var bindingBuilder = Disposable.CreateBuilder();
+            var binding = new CCCompositeDisposable(2);
 
-            var startedBinding = RunIA.ObserveStarted()
-                .Subscribe(this,
-                static (_, @this) =>
+            RunIA.ObserveStarted()
+                .Subscribe(
+                (_) =>
                 {
-                    @this.isRunPerformed = true;
-                });
+                    isRunPerformed = true;
+                })
+                .AddTo(binding);
 
-            var canceledBinding = RunIA.ObserveCanceled()
-                .Subscribe(this,
-                static (_, @this) =>
+            RunIA.ObserveCanceled()
+                .Subscribe(
+                (_) =>
                 {
-                    @this.isRunPerformed = false;
-                });
+                    isRunPerformed = false;
+                })
+                .AddTo(binding);
 
-            bindingBuilder.Add(startedBinding);
-            bindingBuilder.Add(canceledBinding);
-
-            runIABinding = bindingBuilder.Build();
-        }
-
-        private void OnMoveIA(Vector2 inputValue)
-        {
-            charController.MoveByInput(inputValue);
-        }
-
-        private void OnRunIA()
-        {
-            charController.Run();
+            runIABinding = binding;
         }
 
         private void ProcessRunInput()

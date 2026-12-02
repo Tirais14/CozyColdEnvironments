@@ -116,35 +116,30 @@ namespace CCEnvs.UnityX.D3
             lastTravelDistance.Dispose();
         }
 
-        public CharController Run(bool state = true)
+        public void Run(bool state = true)
         {
             if (state && IsGrounded)
                 IsRunning = true;
             else
                 IsRunning = false;
-
-            return this;
         }
 
-        public CharController Move(Vector3 dir)
+        public void Move(Vector3 dir)
         {
             moveDirection = dir;
-            return this;
         }
 
-        public CharController MoveByInput(Vector2 inputValue)
+        public void MoveByInput(Vector2 inputValue)
         {
             var dir = new Vector3(inputValue.x, 0f, inputValue.y).normalized;
 
-            return Move(dir);
+            Move(dir);
         }
 
-        public CharController Jump()
+        public void Jump()
         {
             if (!jumpRequested && IsGrounded)
                 jumpRequested = true;
-
-            return this;
         }
 
         public Observable<Vector3> ObserveTravelDistance() => lastTravelDistance;

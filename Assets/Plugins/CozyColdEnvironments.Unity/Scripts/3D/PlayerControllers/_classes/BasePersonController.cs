@@ -47,7 +47,7 @@ namespace CCEnvs.Unity.D3
             cameraProxy = value;
         }
 
-        public void MoveCamera(Vector2 moveInput)
+        public virtual void MoveCamera(Vector2 moveInput)
         {
             if (moveInput == Vector2.zero)
                 return;

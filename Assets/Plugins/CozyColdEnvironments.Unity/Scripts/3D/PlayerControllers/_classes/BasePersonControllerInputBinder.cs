@@ -9,6 +9,7 @@ using UnityEngine;
 #nullable enable
 namespace CCEnvs.Unity.D3.Controllers
 {
+    [DisallowMultipleComponent]
     public abstract class BasePersonControllerInputBinder : CCBehaviour
     {
         [SerializeField]
@@ -44,6 +45,11 @@ namespace CCEnvs.Unity.D3.Controllers
             TryBindLookIA();
         }
 
+        protected virtual void OnLookIA(Vector2 inputValue)
+        {
+            firstPersonController.MoveCamera(inputValue);
+        }
+
         private void TryBindLookIA()
         {
             lookIABinding?.Dispose();
@@ -53,11 +59,7 @@ namespace CCEnvs.Unity.D3.Controllers
                 return;
 
             lookIABinding = LookIA.ObservePerformedValue()
-                .Subscribe(this,
-                static (inputValue, @this) =>
-                {
-                    @this.firstPersonController.MoveCamera(inputValue);
-                });
+                .Subscribe(OnLookIA);
         }
     }
 }
