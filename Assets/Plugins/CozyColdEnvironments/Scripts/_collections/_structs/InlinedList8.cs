@@ -2,9 +2,12 @@ using CommunityToolkit.Diagnostics;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.Serialization;
 
+#nullable enable
 namespace CCEnvs.Collections
 {
+    [Serializable, DataContract]
     public struct InlinedList8<T> : IList<T>, IEquatable<InlinedList8<T>>
     {
         public struct Enumerator : IEnumerator<T>
@@ -41,15 +44,24 @@ namespace CCEnvs.Collections
             public readonly Enumerator GetEnumerator() => this;
         }
 
+        [DataMember(Name = "item0")]
         private T? item0;
+        [DataMember(Name = "item1")]
         private T? item1;
+        [DataMember(Name = "item2")]
         private T? item2;
+        [DataMember(Name = "item3")]
         private T? item3;
+        [DataMember(Name = "item4")]
         private T? item4;
+        [DataMember(Name = "item5")]
         private T? item5;
+        [DataMember(Name = "item6")]
         private T? item6;
+        [DataMember(Name = "item7")]
         private T? item7;
 
+        [DataMember(Name = "length")]
         private int length;
 
         public T this[int index] {

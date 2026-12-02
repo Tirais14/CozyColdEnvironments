@@ -22,16 +22,17 @@ namespace CCEnvs.Collections
         }
     }
 
+    [Obsolete("Must be refactored")]
     [Serializable, DataContract]
     public struct StructuralArray<T> : IList<T>, IEquatable<StructuralArray<T>>
     {
         public static StructuralArray<T> Empty => new(Array.Empty<T>(), forceCacheHashCode: true);
         public static StructuralArray<T> Default => new();
 
-        [JsonProperty("values")]
+        [DataMember(Name = "values")]
         private readonly T[] array;
 
-        [JsonProperty("forceHashCode")]
+        [DataMember(Name = "forceHashCode")]
         private readonly bool cacheHashCode;
 
         private int? hashCode;

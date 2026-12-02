@@ -10,6 +10,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -851,6 +852,19 @@ namespace CCEnvs.UnityX
                         includeInactive
                         );
                 }
+
+                //try
+                //{
+                    
+                //}
+                //catch (UnityException ex)
+                //{
+                //    if (!ex.Message.Contains("allowed") && !ex.Message.Contains("called"))
+                //        throw;
+
+                //    cmps = UnityEngine.Object.FindObjectsByType(type, FindObjectsInactive.Include).OfType<Component>().ToList();
+                //    this.PrintWarning($"Query switched to fallback less performant code. Reason: {ex.GetType().Name}:{ex.Message}");
+                //}
 
                 return cmps ?? (IList<Component>)Array.Empty<Component>();
             }

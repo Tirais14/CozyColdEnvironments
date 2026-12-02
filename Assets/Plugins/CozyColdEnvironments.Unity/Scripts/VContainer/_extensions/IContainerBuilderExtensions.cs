@@ -105,6 +105,28 @@ namespace CCEnvs.Unity.VContainer
 #endif
             });
         }
+
+        public static void Inject(this IContainerBuilder builder, Type contract, object? id = null)
+        {
+            CC.Guard.IsNotNull(builder, nameof(builder));
+            Guard.IsNotNull(contract, nameof(contract));
+
+            builder.RegisterBuildCallback(container =>
+            {
+                var instance = container.Resolve(contract, id);
+                container.Inject(instance);
+            });
+        }
+        public static void Inject<T>(this IContainerBuilder builder, object? id = null)
+        {
+            CC.Guard.IsNotNull(builder, nameof(builder));
+
+            builder.RegisterBuildCallback(container =>
+            {
+                var instance = container.Resolve<T>(id);
+                container.Inject(instance);
+            });
+        }
     }
 }
 #endif
