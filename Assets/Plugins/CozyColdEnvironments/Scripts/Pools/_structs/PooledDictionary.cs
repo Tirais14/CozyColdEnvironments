@@ -45,6 +45,8 @@ namespace CCEnvs.Pools
 
         public readonly bool IsInitialized { get; }
 
+        public Dictionary<TKey, TValue> Value => handle.Value;
+
         bool ICollection<KeyValuePair<TKey, TValue>>.IsReadOnly => false;
 
         public PooledDictionary(int? capacity)
