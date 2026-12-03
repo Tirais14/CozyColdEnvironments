@@ -19,9 +19,9 @@ namespace CCEnvs.UnityX.Items
         //ReadOnlyItemContainer PutItemTo(IItemContainer? container);
         //ReadOnlyItemContainer PutItemTo(IItemContainer? container, int count);
 
-        ReadOnlyItemContainer TakeItem();
-        ReadOnlyItemContainer TakeItem(int count);
-        ReadOnlyItemContainer TakeItem(IItem? item, int count);
+        ReadOnlyItemContainer TakeItem(bool strict = true);
+        ReadOnlyItemContainer TakeItem(int count, bool strict = true);
+        ReadOnlyItemContainer TakeItem(IItem? item, int count, bool strict = true);
 
         void CopyItemFrom(IItemContainer itemContainer);
 
@@ -47,9 +47,9 @@ namespace CCEnvs.UnityX.Items
         //ReadOnlyItemContainer PutItemTo(IItemContainer<TItem>? container);
         //ReadOnlyItemContainer PutItemTo(IItemContainer<TItem>? container, int count);
 
-        new ReadOnlyItemContainer<TItem> TakeItem();
-        new ReadOnlyItemContainer<TItem> TakeItem(int count);
-        ReadOnlyItemContainer<TItem> TakeItem(TItem? item, int count);
+        new ReadOnlyItemContainer<TItem> TakeItem(bool strict = true);
+        new ReadOnlyItemContainer<TItem> TakeItem(int count, bool strict = true);
+        ReadOnlyItemContainer<TItem> TakeItem(TItem? item, int count, bool strict = true);
 
         void CopyItemFrom(IItemContainer<TItem> container);
 
@@ -127,14 +127,14 @@ namespace CCEnvs.UnityX.Items
         //    return PutItemTo(typedContainer, count);
         //}
 
-        ReadOnlyItemContainer IItemAccessor.TakeItem() => TakeItem();
-        ReadOnlyItemContainer IItemAccessor.TakeItem(int count) => TakeItem(count);
-        ReadOnlyItemContainer IItemAccessor.TakeItem(IItem? item, int count)
+        ReadOnlyItemContainer IItemAccessor.TakeItem(bool strict) => TakeItem(strict);
+        ReadOnlyItemContainer IItemAccessor.TakeItem(int count, bool strict) => TakeItem(count, strict);
+        ReadOnlyItemContainer IItemAccessor.TakeItem(IItem? item, int count, bool strict)
         {
             if (item.IsNot<TItem>(out var typedItem))
                 return default;
 
-            return TakeItem(typedItem, count);
+            return TakeItem(typedItem, count, strict);
         }
 
         Observable<ItemAccessorPutItemEvent> IItemAccessor.ObservePutItem()

@@ -2,6 +2,7 @@ using CCEnvs.Collections;
 using CCEnvs.FuncLanguage;
 using CCEnvs.Pools;
 using CCEnvs.Reflection;
+using CCEnvs.TypeMatching;
 using CCEnvs.UnityX.Components;
 using CommunityToolkit.Diagnostics;
 using System;
@@ -738,6 +739,34 @@ namespace CCEnvs.UnityX
             CC.Guard.IsNotNullSource(source);
 
             return source.HasComponent(TypeofCache<T>.Type);
+        }
+
+        public static void DisableAllBehaviours(this GameObject gameObject)
+        {
+            CC.Guard.IsNotNull(gameObject, nameof(gameObject));
+
+            var componentCount = gameObject.GetComponentCount();
+            for (int i = 0; i < componentCount; i++)
+            {
+                if (gameObject.GetComponentAtIndex(i).IsNot<Behaviour>(out var behaviour))
+                    continue;
+
+                behaviour.enabled = false;
+            }
+        }
+
+        public static void EnableAllBehaviours(this GameObject gameObject)
+        {
+            CC.Guard.IsNotNull(gameObject, nameof(gameObject));
+
+            var componentCount = gameObject.GetComponentCount();
+            for (int i = 0; i < componentCount; i++)
+            {
+                if (gameObject.GetComponentAtIndex(i).IsNot<Behaviour>(out var behaviour))
+                    continue;
+
+                behaviour.enabled = true;
+            }
         }
     }
 }

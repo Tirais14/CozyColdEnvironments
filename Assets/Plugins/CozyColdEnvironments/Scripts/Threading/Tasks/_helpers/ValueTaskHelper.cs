@@ -1,4 +1,5 @@
 using CCEnvs.Diagnostics;
+using CommunityToolkit.Diagnostics;
 using System;
 using System.Threading.Tasks;
 
@@ -209,5 +210,10 @@ namespace CCEnvs.Threading.Tasks
                 throw;
             }
         }
+
+        //public static async ValueTask ContinueWith(this ValueTask task, Action action)
+        //{
+        //    Guard.IsNotNull(action, nameof(action));
+        //}
     }
 }

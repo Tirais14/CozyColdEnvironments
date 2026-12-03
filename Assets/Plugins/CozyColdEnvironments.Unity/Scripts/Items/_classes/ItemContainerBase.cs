@@ -220,9 +220,9 @@ namespace CCEnvs.UnityX.Items
             return PutItemFrom(container, container.ItemCount);
         }
 
-        public TReadOnlyContainer TakeItem(int count)
+        public TReadOnlyContainer TakeItem(int count, bool strict = true)
         {
-            if (IsEmpty || count <= 0)
+            if (IsEmpty || count <= 0 || (strict && count > ItemCount))
                 return CreateReadOnlyContainer();
 
             int takenCount = Math.Min(count, ItemCount);
@@ -238,13 +238,13 @@ namespace CCEnvs.UnityX.Items
 
             return takenItems;
         }
-        public TReadOnlyContainer TakeItem() => TakeItem(itemCount.Value);
-        public TReadOnlyContainer TakeItem(TItem? item, int count)
+        public TReadOnlyContainer TakeItem(bool strict = true) => TakeItem(itemCount.Value, strict);
+        public TReadOnlyContainer TakeItem(TItem? item, int count, bool strict = true)
         {
             if (!ContainsItem(item))
                 return CreateReadOnlyContainer();
 
-            return TakeItem(count);
+            return TakeItem(count, strict);
         }
 
         public TReadOnlyContainer ToReadOnly() => CreateReadOnlyContainer(Item, ItemCount);
