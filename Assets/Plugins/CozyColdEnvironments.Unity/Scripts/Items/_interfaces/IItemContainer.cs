@@ -51,7 +51,7 @@ namespace CCEnvs.UnityX.Items
             return new ReadOnlyItemContainer<TItem>(container.Item, container.ItemCount);
         }
 
-        public static ReadOnlyItemContainer TakeItemOrFromParentInventory(this IItemContainer container, out IItemContainer? nextContainer, int count = 1, bool strict = true)
+        public static ReadOnlyItemContainer TakeItemIncludeParentInventory(this IItemContainer container, out IItemContainer? nextContainer, int count = 1, bool strict = true)
         {
             CC.Guard.IsNotNull(container, nameof(container));
             nextContainer = null;
@@ -126,17 +126,20 @@ namespace CCEnvs.UnityX.Items
                 else if (strict)
                     isFailed = true;
             }
+            else
+                nextContainer = container;
 
             if (isFailed)
             {
                 container.PutItem(takenItems);
                 takenItems = ReadOnlyItemContainer.Empty;
+                nextContainer = null;
             }
 
             return takenItems;
         }
 
-        public static ReadOnlyItemContainer<TItem> TakeItemOrFromParentInventory<TContainer, TItem>(this TContainer container, out TContainer? nextContainer, int count = 1, bool strict = true)
+        public static ReadOnlyItemContainer<TItem> TakeItemIncludeParentInventory<TContainer, TItem>(this TContainer container, out TContainer? nextContainer, int count = 1, bool strict = true)
             where TItem : IItem
             where TContainer : IItemContainer<TItem>
         {
@@ -154,7 +157,7 @@ namespace CCEnvs.UnityX.Items
                 using var containers = new PooledList<TContainer>(null);
                 int totalCount = 0;
 
-                foreach (var container in inventory)
+                foreach (var container in inventory.GetOccupiedContainers())
                 {
                     if (!container.ContainsItem(item))
                         continue;
@@ -213,11 +216,14 @@ namespace CCEnvs.UnityX.Items
                 else if (strict)
                     isFailed = true;
             }
+            else
+                nextContainer = container;
 
             if (isFailed)
             {
                 container.PutItem(takenItems);
                 takenItems = ReadOnlyItemContainer<TItem>.Empty;
+                nextContainer = default;
             }
 
             return takenItems;
