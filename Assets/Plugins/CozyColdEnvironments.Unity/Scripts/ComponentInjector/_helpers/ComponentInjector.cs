@@ -32,7 +32,7 @@ namespace CCEnvs.UnityX.ComponentInjections
             List<string>? debugInfo = null;
 
             if (CCDebug<Debug>.IsEnabled)
-                debugInfo = new List<string>(64);
+                debugInfo = new PooledList<string>(64);
 
             IReadOnlyList<InjectableItem> injectableItems = GetInjectableItems(target, debugInfo);
 
@@ -52,7 +52,7 @@ namespace CCEnvs.UnityX.ComponentInjections
             List<string>? debugInfo = null;
 
             if (CCDebug<Debug>.IsEnabled)
-                debugInfo = new List<string>(64);
+                debugInfo = new PooledList<string>(64);
 
             IReadOnlyList<InjectableItem> injectableItems = GetInjectableItems(target, debugInfo);
 
@@ -73,7 +73,7 @@ namespace CCEnvs.UnityX.ComponentInjections
             List<string>? debugInfo = null;
 
             if (CCDebug<Debug>.IsEnabled)
-                debugInfo = new List<string>(64);
+                debugInfo = new PooledList<string>(64);
 
             IReadOnlyList<InjectableItem> injectableItems = GetInjectableItems(target, debugInfo);
 
@@ -180,7 +180,7 @@ namespace CCEnvs.UnityX.ComponentInjections
 
             using (var cacheEntry = cachedInjectableFields.CreateEntry(type))
             {
-                cacheEntry.Value = fields;
+                cacheEntry.Value = (IReadOnlyList<string>)fields;
                 cacheEntry.SlidingExpiration = 5.Minutes();
             }
 

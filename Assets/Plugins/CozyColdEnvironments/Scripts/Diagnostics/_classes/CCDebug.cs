@@ -358,7 +358,13 @@ namespace CCEnvs.Diagnostics
                 isEnabled ??= CCDebug.IsTypeEnabled(typeof(T));
                 return isEnabled.Value;
             }
-            set => CCDebug.EnableType(typeof(T));
+            set
+            {
+                if (value)
+                    CCDebug.EnableType(typeof(T));
+                else
+                    CCDebug.DisableType(typeof(T));
+            }
         }
 
         static CCDebug()

@@ -134,5 +134,23 @@ namespace CCEnvs.Disposables
             disposable.Dispose();
             return true;
         }
+
+        public static bool SetDisposed(ref bool disposed)
+        {
+            if (disposed)
+                return false;
+
+            disposed = true;
+            return true;
+        }
+
+        public static bool SetDisposed(ref int disposed)
+        {
+            if (disposed >= 1)
+                return false;
+
+            disposed = 1;
+            return true;
+        }
     }
 }

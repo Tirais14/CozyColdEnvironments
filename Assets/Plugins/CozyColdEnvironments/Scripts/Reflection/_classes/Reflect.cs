@@ -910,7 +910,7 @@ namespace CCEnvs.Reflection
 
         private void PrintMethodInvoked(MethodBase methodBase)
         {
-            if (CCDebug.Instance.IsEnabled)
+            if (CCDebug<Reflect>.IsEnabled)
                 this.PrintLog($"{(methodBase is ConstructorInfo ? "Constructor" : "Method")} invoked: {methodBase}, argumentsTypes: {argumentTypes.Map(types => types.Select(x => x.GetFullName()).JoinStringsByComma())}, genericArguments: {genericTypes.Map(types => types.Select(x => x.GetFullName()).JoinStringsByComma()).GetValue(string.Empty)}.");
         }
 
