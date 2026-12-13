@@ -219,7 +219,7 @@ namespace CCEnvs.UnityX.Items
             return containers.TryGetValue(id, out container);
         }
 
-        public void ResetContainers()
+        public void ClearContainers()
         {
             foreach (var (_, cnt) in containers)
                 cnt.Clear();
@@ -666,7 +666,7 @@ namespace CCEnvs.UnityX.Items
             int delta = count - ContainerCount;
 
             if (delta < 0)
-                RemoveCount(delta);
+                RemoveContainerCount(delta);
             else if (delta > 0)
                 InstantiateContainers(delta, containerSample);
         }
@@ -683,7 +683,7 @@ namespace CCEnvs.UnityX.Items
 
                 if (delta < 0)
                 {
-                    RemoveCount(delta, out changed);
+                    RemoveContainerCount(delta, out changed);
                     return;
                 }
                 else if (delta > 0)
@@ -696,11 +696,11 @@ namespace CCEnvs.UnityX.Items
             changed = Array.Empty<TContainer>();
         }
 
-        public void RemoveCount(int removeCount)
+        public void RemoveContainerCount(int removeCount)
         {
             RemoveCountCore(removeCount, null);
         }
-        public void RemoveCount(int removeCount, out IList<TContainer> removed)
+        public void RemoveContainerCount(int removeCount, out IList<TContainer> removed)
         {
             removed = new List<TContainer>(removeCount);
             RemoveCountCore(removeCount, removed);
