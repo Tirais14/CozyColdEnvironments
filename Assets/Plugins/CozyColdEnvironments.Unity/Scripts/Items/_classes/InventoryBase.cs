@@ -397,7 +397,7 @@ namespace CCEnvs.UnityX.Items
 
             foreach (var container in FilterEmptyContainers())
             {
-                if (!container.IgnoreMaxItemCount)
+                if (!container.IgnoreCapacity)
                     freeSpace += item.MaxItemCount;
                 else
                     freeSpace += int.MaxValue;

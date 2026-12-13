@@ -47,7 +47,7 @@ namespace CCEnvs.UnityX.Items
         public int Capacity {
             get
             {
-                if (IgnoreMaxItemCount)
+                if (IgnoreCapacity)
                     return int.MaxValue;
 
                 return Math.Min(item.Value.Maybe().Map(item => item.MaxItemCount).GetValue(int.MaxValue), capacity);
@@ -79,7 +79,7 @@ namespace CCEnvs.UnityX.Items
         /// <summary>
         /// If true ignores <see cref="IItem.MaxItemCount"/>
         /// </summary>
-        public bool IgnoreMaxItemCount { get; set; }
+        public bool IgnoreCapacity { get; set; }
 
         public IInventory? ParentInventory => parentInventory;
 

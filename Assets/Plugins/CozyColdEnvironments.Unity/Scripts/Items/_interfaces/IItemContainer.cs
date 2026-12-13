@@ -13,7 +13,7 @@ namespace CCEnvs.UnityX.Items
         IShallowCloneable<IItemContainer>
     {
         bool IsReadOnlyContainer { get; }
-        bool IgnoreMaxItemCount { get; set; }
+        bool IgnoreCapacity { get; set; }
 
         int Capacity { get; set; }
 
