@@ -62,6 +62,11 @@ namespace CCEnvs.UnityX.Items
         new TContainer? ContainerSample { get; set; }
 
         TContainer? IReadOnlyItemContainerController<TItem, TContainer>.ContainerSample => ContainerSample;
+        IItemContainer? IItemContainerController.ContainerSample {
+            get => ContainerSample;
+            set => ContainerSample = value.As<TContainer>();
+        }
+        IItemContainer? IReadOnlyItemContainerController.ContainerSample => ContainerSample;
 
         int AddContainer(TContainer itemContainer, int? id = null);
 

@@ -68,7 +68,6 @@ namespace CCEnvs.UnityX.Items
 
         IItemContainer? IReadOnlyItemContainerController.ContainerSample {
             get => ContainerSample;
-            set => ContainerSample.As<TContainer>();
         }
 
         IEnumerable<KeyValuePair<int, IItemContainer>> IReadOnlyItemContainerController.Containers {

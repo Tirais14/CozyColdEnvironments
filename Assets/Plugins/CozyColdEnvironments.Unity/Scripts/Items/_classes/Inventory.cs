@@ -207,6 +207,7 @@ namespace CCEnvs.UnityX.Items
         where TItem : class, IItem
         where TContainer : class, IItemContainer<TItem>
     {
+
         public Inventory(
             int collectionCapacity = 4,
             IEqualityComparer<TContainer?>? containerComparer = null,
