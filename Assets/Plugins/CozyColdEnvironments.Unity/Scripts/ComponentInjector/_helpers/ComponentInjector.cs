@@ -180,7 +180,7 @@ namespace CCEnvs.UnityX.ComponentInjections
 
             using (var cacheEntry = cachedInjectableFields.CreateEntry(type))
             {
-                cacheEntry.Value = (IReadOnlyList<string>)fields;
+                cacheEntry.Value = fields;
                 cacheEntry.SlidingExpiration = 5.Minutes();
             }
 
