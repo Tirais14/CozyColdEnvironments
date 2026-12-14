@@ -84,7 +84,7 @@ namespace CCEnvs.Collections
                     5 => item5!,
                     6 => item6!,
                     7 => item7!,
-                    int i when i > 0 && list is not null => list[i],
+                    int i when i > 7 && list is not null => list[i - 8],
                     _ => throw CC.ThrowHelper.IndexOutOfRangeException(index)
                 };
             }
@@ -116,10 +116,9 @@ namespace CCEnvs.Collections
                     case 7:
                         item7 = value;
                         break;
-                    case int i when i > 0:
-
+                    case int i when i > 7:
                         list ??= new List<T>();
-                        list[i] = value;
+                        list[i - 8] = value;
                         break;
                     default:
                         throw CC.ThrowHelper.IndexOutOfRangeException(index);
@@ -128,7 +127,7 @@ namespace CCEnvs.Collections
         }
 
         public readonly int Length => 8 + (list is not null ? list.Count : 0);
-        public readonly int Count => count + (list is not null ? list.Count : 0);
+        public readonly int Count => count;
         public readonly int Capacity => 8 + (list is not null ? list.Capacity : 0);
         public readonly bool IsInlined => list is null;
 
