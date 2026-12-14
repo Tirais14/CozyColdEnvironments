@@ -140,7 +140,7 @@ namespace CCEnvs.States
             }
         }
 
-        public struct Core
+        public readonly struct Core
         {
             private readonly string id;
 
