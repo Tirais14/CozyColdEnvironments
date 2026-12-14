@@ -91,16 +91,20 @@ namespace CCEnvs.UnityX.UI.Elements
             }
         }
 
-        protected override void OnBeginDragEvent(BeginDragEvent ev)
+        protected virtual MonoBehaviour CreateGhost()
         {
-            base.OnBeginDragEvent(ev);
-
-            Ghost = Instantiate(
+            return Instantiate(
                 ghostPrefab.IfNull(gameObject),
                 showable.Root.As<Component>().IfNotNull(root => root.transform)
                 )
                 .AddComponent<EmptyMonoBehaviour>();
+        }
 
+        protected override void OnBeginDragEvent(BeginDragEvent ev)
+        {
+            base.OnBeginDragEvent(ev);
+
+            Ghost = CreateGhost();
             var ghostShowable = Ghost.Q().Component<IShowableElement>().Strict();
 
             Destroy(Ghost.Q().Component<ShowableDragHandler>().Strict());
