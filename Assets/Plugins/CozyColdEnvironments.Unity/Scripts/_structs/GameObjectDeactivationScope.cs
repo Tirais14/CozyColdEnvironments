@@ -32,22 +32,22 @@ namespace CCEnvs.UnityX
             IsInitialized = true;
         }
 
-        public readonly void LinkGameObjects(InlinedList32<GameObject> gameObjects)
+        public void LinkGameObjects(InlinedList32<GameObject> gameObjects)
         {
             if (gameObjects.Count == 0)
                 return;
 
             var count = gameObjects.Count;
             for (int i = 0; i < count; i++)
-                linkedGameObjects.Add(gameObjects[i]);
+                linkedGameObjects = linkedGameObjects.Add(gameObjects[i]);
         }
 
-        public readonly void LinkGameObjects(IEnumerable<GameObject> gameObjects)
+        public void LinkGameObjects(IEnumerable<GameObject> gameObjects)
         {
             CC.Guard.IsNotNull(gameObjects, nameof(gameObjects));
 
             foreach (var gameObject in gameObjects)
-                linkedGameObjects.Add(gameObject);
+                linkedGameObjects = linkedGameObjects.Add(gameObject);
         }
 
         private int disposed;

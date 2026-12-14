@@ -327,6 +327,9 @@ namespace CCEnvs.Collections
         }
 
         public readonly IEnumerator<T> GetEnumerator() => new Enumerator(this);
+
+        void ICollection<T>.Add(T item) => Add(item);
+
         readonly IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 }
