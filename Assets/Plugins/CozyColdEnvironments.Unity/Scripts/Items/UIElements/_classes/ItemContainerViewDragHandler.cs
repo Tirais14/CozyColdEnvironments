@@ -1,10 +1,12 @@
 using CCEnvs.Diagnostics;
 using CCEnvs.UnityX.ComponentInjections;
 using CCEnvs.UnityX.Items;
+using CCEnvs.UnityX.UI;
+using CCEnvs.UnityX.UI.Elements;
 using UnityEngine;
 
 #nullable enable
-namespace CCEnvs.UnityX.UI.Elements
+namespace CCEnvs.UnityX.Items.UIElements
 {
     [DisallowMultipleComponent]
     public sealed class ItemContainerViewDragHandler : ShowableDragHandler
