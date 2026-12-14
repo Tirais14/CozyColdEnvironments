@@ -13,7 +13,7 @@ namespace CCEnvs.UnityX
 
         private readonly GameObject gameObject;
 
-        private readonly InlinedList32<GameObject> linkedGameObjects;
+        private InlinedList32<GameObject> linkedGameObjects;
 
         public bool IsInitialized { get; }
         public readonly bool WasActive => wasActive;
@@ -59,7 +59,7 @@ namespace CCEnvs.UnityX
 
             gameObject.SetActive(wasActive);
 
-            for (int i = 0; i < linkedGameObjects.Length; i++)
+            for (int i = 0; i < linkedGameObjects.Count; i++)
                 linkedGameObjects[i].SetActive(wasActive);
         }
     }

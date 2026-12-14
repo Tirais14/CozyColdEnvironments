@@ -156,7 +156,7 @@ namespace CCEnvs.Collections
             };
         }
 
-        public void Add(T item)
+        public InlinedList8<T> Add(T item)
         {
             if (count < 8)
             {
@@ -167,15 +167,21 @@ namespace CCEnvs.Collections
                 list ??= new List<T>();
                 list.Add(item);
             }
+
+            return this;
         }
 
-        public bool AddIfNotContains(T item)
+        public InlinedList8<T> AddIfNotContains(T item, out bool result)
         {
             if (Contains(item))
-                return false;
+            {
+                result = false;
+                return this;
+            }
 
             Add(item);
-            return true;
+            result = true;
+            return this;
         }
 
         public void Clear()
