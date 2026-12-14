@@ -1,5 +1,6 @@
 using CCEnvs.Collections;
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
 
@@ -39,6 +40,14 @@ namespace CCEnvs.UnityX
             var count = gameObjects.Count;
             for (int i = 0; i < count; i++)
                 linkedGameObjects.Add(gameObjects[i]);
+        }
+
+        public readonly void LinkGameObjects(IEnumerable<GameObject> gameObjects)
+        {
+            CC.Guard.IsNotNull(gameObjects, nameof(gameObjects));
+
+            foreach (var gameObject in gameObjects)
+                linkedGameObjects.Add(gameObject);
         }
 
         private int disposed;

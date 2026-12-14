@@ -31,7 +31,7 @@ namespace CCEnvs.UnityX.Items.UI
 
             GameObject[] instances;
 
-            using (var _ = new GameObjectDeactivationScope(prefab))
+            using (var deactivationScope = new GameObjectDeactivationScope(prefab))
             {
                 instances = await Object.InstantiateAsync(
                 prefab,
@@ -39,6 +39,8 @@ namespace CCEnvs.UnityX.Items.UI
                 parameters,
                 cancellationToken: cancellationToken
                 );
+
+                deactivationScope.LinkGameObjects(instances);
 
                 for (int i = 0; i < instances.Length; i++)
                 {
