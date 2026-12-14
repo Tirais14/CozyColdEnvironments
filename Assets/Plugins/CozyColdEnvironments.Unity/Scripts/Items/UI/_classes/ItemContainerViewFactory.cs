@@ -29,28 +29,36 @@ namespace CCEnvs.UnityX.Items.UI
             if (count <= 0)
                 return Array.Empty<GameObject>();
 
-            var instances = await Object.InstantiateAsync(
+            GameObject[] instances;
+
+            using (var _ = new GameObjectDeactivationScope(prefab))
+            {
+                instances = await Object.InstantiateAsync(
                 prefab,
                 count,
                 parameters,
                 cancellationToken: cancellationToken
                 );
 
-            var containerViewModels = new List<IItemContainerViewModel>(count);
-
-            for (int i = 0; i < instances.Length; i++)
-            {
-                try
+                for (int i = 0; i < instances.Length; i++)
                 {
-                    OnInstantiated(instances[i]);
+                    try
+                    {
+                        OnInstantiated(instances[i]);
+                    }
+                    catch (Exception ex)
+                    {
+                        this.PrintException(ex);
+                    }
                 }
-                catch (Exception ex)
+
+                for (int i = 0; i < length; i++)
                 {
-                    this.PrintException(ex);
+                                    
                 }
             }
 
-            return instances;
+                return instances;
         }
 
         protected virtual void OnInstantiated(GameObject gameObject)

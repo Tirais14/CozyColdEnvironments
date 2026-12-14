@@ -1,8 +1,10 @@
+using CCEnvs.Linq;
 using CommunityToolkit.Diagnostics;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.Serialization;
+using UnityEngine.UIElements;
 
 #nullable enable
 namespace CCEnvs.Collections
@@ -30,7 +32,7 @@ namespace CCEnvs.Collections
 
             public bool MoveNext()
             {
-                if (++index >= list.length)
+                if (++index >= list.count)
                     return false;
 
                 Current = list[index];
@@ -61,8 +63,10 @@ namespace CCEnvs.Collections
         [DataMember(Name = "item7")]
         private T? item7;
 
-        [DataMember(Name = "length")]
-        private int length;
+        [DataMember(Name = "count")]
+        private int count;
+
+        private List<T>? list;
 
         public T this[int index] {
             readonly get
@@ -80,6 +84,7 @@ namespace CCEnvs.Collections
                     5 => item5!,
                     6 => item6!,
                     7 => item7!,
+                    int i when i > 0 && list is not null => list[i],
                     _ => throw CC.ThrowHelper.IndexOutOfRangeException(index)
                 };
             }
@@ -111,19 +116,25 @@ namespace CCEnvs.Collections
                     case 7:
                         item7 = value;
                         break;
+                    case int i when i > 0:
+
+                        list ??= new List<T>();
+                        list[i] = value;
+                        break;
                     default:
                         throw CC.ThrowHelper.IndexOutOfRangeException(index);
                 }
             }
         }
 
-        public readonly int Length => length;
-        public readonly int Capacity => 8;
-        public readonly int FreeSpace => Capacity - length;
+        public readonly int Length => 8 + (list is not null ? list.Count : 0);
+        public readonly int Count => count + (list is not null ? list.Count : 0);
+        public readonly int Capacity => 8 + (list is not null ? list.Capacity : 0);
+        public readonly bool IsInlined => list is null;
 
         readonly bool ICollection<T>.IsReadOnly => false;
 
-        readonly int ICollection<T>.Count => length;
+        readonly int ICollection<T>.Count => count;
 
         public static bool operator ==(InlinedList8<T> left, InlinedList8<T> right)
         {
@@ -145,11 +156,10 @@ namespace CCEnvs.Collections
 
         public void Add(T item)
         {
-            ThrowOnCapacityZero();
-            this[length++] = item;
+            this[count++] = item;
         }
 
-        public bool AddIfNotContainer(T item)
+        public bool AddIfNotContains(T item)
         {
             if (Contains(item))
                 return false;
@@ -168,8 +178,9 @@ namespace CCEnvs.Collections
             item5 = default;
             item6 = default;
             item7 = default;
+            list?.Clear();
 
-            length = 0;
+            count = 0;
         }
 
         public readonly bool Contains(T item)
@@ -180,19 +191,22 @@ namespace CCEnvs.Collections
         public readonly void CopyTo(T[] array, int arrayIndex)
         {
             Guard.IsNotNull(array);
+            var count = Count;
 
             if (arrayIndex < 0 || arrayIndex > array.Length)
                 throw new ArgumentOutOfRangeException(nameof(arrayIndex));
-            if (array.Length - arrayIndex < length)
+            if (array.Length - arrayIndex < count)
                 throw new ArgumentException("Not enough space in array");
 
-            for (int i = 0; i < length; i++)
+            for (int i = 0; i < count; i++)
                 array[arrayIndex + i] = this[i];
         }
 
         public readonly int IndexOf(T item)
         {
-            for (int i = 0; i < length; i++)
+            var count = Count;
+
+            for (int i = 0; i < count; i++)
                 if (EqualityComparer<T>.Default.Equals(this[i], item))
                     return i;
 
@@ -201,34 +215,36 @@ namespace CCEnvs.Collections
 
         public void Insert(int index, T item)
         {
-            ThrowOnCapacityZero();
+            var count = Count;
 
-            if (index < 0 || index > length)
+            if (index < 0 || index > count)
                 throw CC.ThrowHelper.IndexOutOfRangeException(index);
 
-            for (int i = length - 1; i >= index; i--)
+            for (int i = count - 1; i >= index; i--)
                 this[i + 1] = this[i];
 
-            length++;
+            count++;
             this[index] = item;
         }
 
         public void RemoveAt(int index)
         {
-            if (index >= length || index <= -1)
+            var count = Count;
+
+            if (index >= count || index <= -1)
                 throw CC.ThrowHelper.IndexOutOfRangeException(index);
 
-            if (index != length - 1)
+            if (index != count - 1)
             {
-                for (int i = index + 1; i < length; i++)
+                for (int i = index + 1; i < count; i++)
                     this[i - 1] = this[i];
 
-                this[--length] = default!;
+                this[--count] = default!;
             }
             else
             {
                 this[index] = default!;
-                length--;
+                count--;
             }
         }
 
@@ -250,10 +266,12 @@ namespace CCEnvs.Collections
 
         public readonly bool Equals(InlinedList8<T> other)
         {
-            if (length != other.length)
+            var count = Count;
+
+            if (count != other.count)
                 return false;
 
-            for (int i = 0; i < length; i++)
+            for (int i = 0; i < count; i++)
                 if (!EqualityComparer<T?>.Default.Equals(this[i], other[i]))
                     return false;
 
@@ -271,7 +289,9 @@ namespace CCEnvs.Collections
             hash.Add(item5);
             hash.Add(item6);
             hash.Add(item7);
-            hash.Add(length);
+            hash.Add(count);
+            hash.Add(list);
+
             return hash.ToHashCode();
         }
 
@@ -282,11 +302,5 @@ namespace CCEnvs.Collections
 
         public readonly IEnumerator<T> GetEnumerator() => new Enumerator(this);
         readonly IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-        private readonly void ThrowOnCapacityZero()
-        {
-            if (FreeSpace == 0)
-                throw new InvalidOperationException("Collection is full");
-        }
     }
 }
