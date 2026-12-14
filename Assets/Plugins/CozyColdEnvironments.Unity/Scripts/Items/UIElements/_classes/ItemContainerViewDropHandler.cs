@@ -8,7 +8,7 @@ using UnityEngine;
 namespace CCEnvs.UnityX.Items.UIElements
 {
     [DisallowMultipleComponent]
-    public sealed class ItemContainerViewDropHandler : UnityX.UI.Elements.DropHandler
+    public class ItemContainerViewDropHandler : UnityX.UI.Elements.DropHandler
     {
         [GetBySelf]
         private IView containerView = null!;

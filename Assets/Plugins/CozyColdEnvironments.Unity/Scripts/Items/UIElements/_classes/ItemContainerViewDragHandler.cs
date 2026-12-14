@@ -9,7 +9,7 @@ using UnityEngine;
 namespace CCEnvs.UnityX.Items.UIElements
 {
     [DisallowMultipleComponent]
-    public sealed class ItemContainerViewDragHandler : ShowableDragHandler
+    public class ItemContainerViewDragHandler : ShowableDragHandler
     {
         [GetBySelf]
         private IView containerView = null!;
