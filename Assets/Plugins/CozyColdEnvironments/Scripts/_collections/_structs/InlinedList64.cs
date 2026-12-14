@@ -2,9 +2,12 @@ using CommunityToolkit.Diagnostics;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.Serialization;
 
+#nullable enable
 namespace CCEnvs.Collections
 {
+    [Serializable, DataContract]
     public struct InlinedList64<T> : IList<T>, IEquatable<InlinedList64<T>>
     {
         public struct Enumerator : IEnumerator<T>
@@ -27,7 +30,7 @@ namespace CCEnvs.Collections
 
             public bool MoveNext()
             {
-                if (++index >= list.count)
+                if (++index >= list.Count)
                     return false;
 
                 Current = list[index];
@@ -171,14 +174,15 @@ namespace CCEnvs.Collections
         private T? item63;
 
         [DataMember(Name = "count")]
-        private int count;
+        private int count; // 0..64 — количество занятых инлайн-слотов
 
+        [DataMember(Name = "list")]
         private List<T>? list;
 
         public T this[int index] {
             readonly get
             {
-                if (index >= Length)
+                if (index >= Count)
                     throw CC.ThrowHelper.IndexOutOfRangeException(index);
 
                 return index switch
@@ -457,14 +461,16 @@ namespace CCEnvs.Collections
             }
         }
 
-        public readonly int Length => 64 + (list is not null ? list.Count : 0);
-        public readonly int Count => count;
+        // Общее количество элементов: инлайн + список
+        public readonly int Length => count + (list is not null ? list.Count : 0);
+        // Count для IList<T>/ICollection<T> = общее количество
+        public readonly int Count => Length;
         public readonly int Capacity => 64 + (list is not null ? list.Capacity : 0);
         public readonly bool IsInlined => list is null;
 
         readonly bool ICollection<T>.IsReadOnly => false;
 
-        readonly int ICollection<T>.Count => count;
+        readonly int ICollection<T>.Count => Count;
 
         public static bool operator ==(InlinedList64<T> left, InlinedList64<T> right)
         {
@@ -486,7 +492,15 @@ namespace CCEnvs.Collections
 
         public void Add(T item)
         {
-            this[count++] = item;
+            if (count < 64)
+            {
+                this[count++] = item;
+            }
+            else
+            {
+                list ??= new List<T>();
+                list.Add(item);
+            }
         }
 
         public bool AddIfNotContains(T item)
@@ -577,22 +591,22 @@ namespace CCEnvs.Collections
         public readonly void CopyTo(T[] array, int arrayIndex)
         {
             Guard.IsNotNull(array);
-            var count = Count;
+            var total = Count;
 
             if (arrayIndex < 0 || arrayIndex > array.Length)
                 throw new ArgumentOutOfRangeException(nameof(arrayIndex));
-            if (array.Length - arrayIndex < count)
+            if (array.Length - arrayIndex < total)
                 throw new ArgumentException("Not enough space in array");
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < total; i++)
                 array[arrayIndex + i] = this[i];
         }
 
         public readonly int IndexOf(T item)
         {
-            var count = Count;
+            var total = Count;
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < total; i++)
                 if (EqualityComparer<T>.Default.Equals(this[i], item))
                     return i;
 
@@ -601,35 +615,45 @@ namespace CCEnvs.Collections
 
         public void Insert(int index, T item)
         {
-            var count = Count;
+            var total = Count;
 
-            if (index < 0 || index > count)
+            if (index < 0 || index > total)
                 throw CC.ThrowHelper.IndexOutOfRangeException(index);
 
-            for (int i = count - 1; i >= index; i--)
-                this[i + 1] = this[i];
+            // Добавляем в конец (увеличивает общее количество)
+            Add(default!);
 
-            count++;
+            // Сдвигаем элементы вправо от index
+            for (int i = total; i > index; i--)
+                this[i] = this[i - 1];
+
             this[index] = item;
         }
 
         public void RemoveAt(int index)
         {
-            var count = Count;
+            var total = Count;
 
-            if (index >= count || index <= -1)
+            if (index >= total || index < 0)
                 throw CC.ThrowHelper.IndexOutOfRangeException(index);
 
-            if (index != count - 1)
-            {
-                for (int i = index + 1; i < count; i++)
-                    this[i - 1] = this[i];
+            // Сдвигаем элементы влево
+            for (int i = index + 1; i < total; i++)
+                this[i - 1] = this[i];
 
-                this[--count] = default!;
+            // Удаляем последний элемент
+            var last = total - 1;
+            if (last >= 64)
+            {
+                // Последний элемент в list
+                list!.RemoveAt(last - 64);
+                if (list.Count == 0)
+                    list = null;
             }
             else
             {
-                this[index] = default!;
+                // Последний элемент в инлайн-полях
+                this[last] = default!;
                 count--;
             }
         }
@@ -652,12 +676,12 @@ namespace CCEnvs.Collections
 
         public readonly bool Equals(InlinedList64<T> other)
         {
-            var count = Count;
+            var total = Count;
 
-            if (count != other.count)
+            if (total != other.Count)
                 return false;
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < total; i++)
                 if (!EqualityComparer<T?>.Default.Equals(this[i], other[i]))
                     return false;
 
