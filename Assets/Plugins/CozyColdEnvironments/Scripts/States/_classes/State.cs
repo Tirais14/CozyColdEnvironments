@@ -1,5 +1,6 @@
 using CCEnvs.Reflection;
 using CommunityToolkit.Diagnostics;
+using System;
 using System.Text;
 
 #nullable enable
@@ -7,6 +8,8 @@ namespace CCEnvs.States
 {
     public partial class State
     {
+        public StateBuilder Builder => new();
+
         public static IState Combine(string id, IState state, IState state1)
         {
             Guard.IsNotNull(id, nameof(id));
