@@ -51,11 +51,6 @@ namespace CCEnvs.UnityX.Items.UI
                         this.PrintException(ex);
                     }
                 }
-
-                for (int i = 0; i < length; i++)
-                {
-                                    
-                }
             }
 
                 return instances;

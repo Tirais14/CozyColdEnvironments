@@ -12,12 +12,12 @@ namespace CCEnvs.UnityX
 
         private readonly GameObject gameObject;
 
-        private readonly InlinedList16<GameObject> linkedGameObjects;
+        private readonly InlinedList32<GameObject> linkedGameObjects;
 
         public bool IsInitialized { get; }
         public readonly bool WasActive => wasActive;
 
-        public GameObjectDeactivationScope(GameObject gameObject, InlinedList16<GameObject> linkedGameObjects = default)
+        public GameObjectDeactivationScope(GameObject gameObject, InlinedList32<GameObject> linkedGameObjects = default)
             :
             this()
         {
@@ -29,6 +29,16 @@ namespace CCEnvs.UnityX
             gameObject.SetActive(false);
 
             IsInitialized = true;
+        }
+
+        public readonly void LinkGameObjects(InlinedList32<GameObject> gameObjects)
+        {
+            if (gameObjects.Count == 0)
+                return;
+
+            var count = gameObjects.Count;
+            for (int i = 0; i < count; i++)
+                linkedGameObjects.Add(gameObjects[i]);
         }
 
         private int disposed;
