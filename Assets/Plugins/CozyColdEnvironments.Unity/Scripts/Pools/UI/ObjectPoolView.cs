@@ -1,5 +1,5 @@
 using CCEnvs.Attributes;
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using CCEnvs.Pools;
 using CCEnvs.Reflection;
 using CCEnvs.Reflection.Caching;

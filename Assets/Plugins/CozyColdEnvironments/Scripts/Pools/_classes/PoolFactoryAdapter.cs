@@ -1,4 +1,4 @@
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using UnityEngine;
 
 #nullable enable

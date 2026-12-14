@@ -1,5 +1,5 @@
 using CCEnvs.Diagnostics;
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using System;
 using System.Threading;
 using System.Threading.Tasks;

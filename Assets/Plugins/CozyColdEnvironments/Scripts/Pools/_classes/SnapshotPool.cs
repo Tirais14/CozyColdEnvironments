@@ -13,7 +13,7 @@ namespace CCEnvs.Pools
             int? maxSize = null
             )
             :
-            base(CCEnvs.Patterns.Factories.Factory.Create(() => new T()),
+            base(CCEnvs.Factories.Factory.Create(() => new T()),
                 capacity: capacity,
                 maxSize: maxSize
                 )

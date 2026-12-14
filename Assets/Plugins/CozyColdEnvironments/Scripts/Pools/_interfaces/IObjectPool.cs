@@ -1,5 +1,5 @@
 #nullable enable
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 
 namespace CCEnvs.Pools
 {

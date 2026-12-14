@@ -1,4 +1,4 @@
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 
 #nullable enable
 namespace CCEnvs.Pools

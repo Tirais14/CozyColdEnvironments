@@ -3,7 +3,7 @@ using CCEnvs.Collections;
 using CCEnvs.Diagnostics;
 using CCEnvs.Disposables;
 using CCEnvs.Linq;
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using CCEnvs.Pools;
 using CCEnvs.Threading;
 using CCEnvs.Threading.Tasks;

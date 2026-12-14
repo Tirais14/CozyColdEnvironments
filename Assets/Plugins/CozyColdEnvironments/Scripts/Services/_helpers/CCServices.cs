@@ -3,7 +3,7 @@ using CCEnvs.Collections;
 using CCEnvs.Diagnostics;
 using CCEnvs.Disposables;
 using CCEnvs.FuncLanguage;
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using CCEnvs.TypeMatching;
 using CommunityToolkit.Diagnostics;
 using System;

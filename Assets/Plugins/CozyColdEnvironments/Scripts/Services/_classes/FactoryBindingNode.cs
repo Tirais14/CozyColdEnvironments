@@ -1,6 +1,6 @@
 using CCEnvs.Diagnostics;
 using CCEnvs.FuncLanguage;
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using CCEnvs.TypeMatching;
 using Humanizer;
 using Microsoft.Extensions.Caching.Memory;

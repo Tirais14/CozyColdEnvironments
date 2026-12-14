@@ -1,4 +1,4 @@
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using CommunityToolkit.Diagnostics;
 using Cysharp.Threading.Tasks;
 using System;

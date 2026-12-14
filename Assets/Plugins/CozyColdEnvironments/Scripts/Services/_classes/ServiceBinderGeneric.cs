@@ -1,6 +1,6 @@
 #nullable enable
 using CCEnvs.Diagnostics;
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using CCEnvs.Reflection;
 using System;
 

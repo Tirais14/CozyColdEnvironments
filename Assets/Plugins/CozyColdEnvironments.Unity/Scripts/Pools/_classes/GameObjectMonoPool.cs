@@ -1,5 +1,5 @@
-using CCEnvs.Patterns.Factories;
-using CCEnvs.UnityX.Patterns.Factory;
+using CCEnvs.Factories;
+using CCEnvs.UnityX.Factories;
 using UnityEngine;
 
 #nullable enable

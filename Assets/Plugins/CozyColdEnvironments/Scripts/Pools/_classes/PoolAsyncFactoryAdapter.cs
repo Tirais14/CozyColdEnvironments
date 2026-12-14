@@ -1,4 +1,4 @@
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using System.Threading.Tasks;
 
 #nullable enable

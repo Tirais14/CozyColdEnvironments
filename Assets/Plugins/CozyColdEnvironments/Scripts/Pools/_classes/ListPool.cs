@@ -1,6 +1,6 @@
 #nullable enable
 using CCEnvs.Collections;
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using System;
 using System.Collections.Generic;
 

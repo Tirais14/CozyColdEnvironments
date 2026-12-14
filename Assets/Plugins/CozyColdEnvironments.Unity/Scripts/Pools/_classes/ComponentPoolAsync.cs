@@ -1,4 +1,4 @@
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using CCEnvs.Pools;
 using System.Threading;
 using System.Threading.Tasks;

@@ -1,6 +1,6 @@
 using CCEnvs.Collections;
 using CCEnvs.Diagnostics;
-using CCEnvs.Patterns.Factories;
+using CCEnvs.Factories;
 using CCEnvs.UnityX.UI;
 using System;
 using System.Collections.Generic;
