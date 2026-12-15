@@ -96,11 +96,17 @@ namespace CCEnvs.UnityX.ComponentInjections
         {
             var targetType = target.GetType();
 
+            if (targetType.IsDefined<NotContainsInjectableComponentsAttribute>(inherit: false))
+            {
+                debugInfo?.Add(DebugMessageBuilder.CreatePooled().AddMessage("Type not injectable").AddProperty("Type", targetType).ToStringAndDispose());
+                return Array.Empty<InjectableItem>();
+            }
+
             try
             {
                 InjectableItem injectItem;
 
-                var fields = GetFields(target, debugInfo);
+                var fields = GetFields(targetType, debugInfo);
                 var injectableItems = new List<InjectableItem>(fields.Count);
 
                 foreach (var (field, attribute) in fields)
@@ -126,19 +132,17 @@ namespace CCEnvs.UnityX.ComponentInjections
         }
 
         private static IReadOnlyList<InjectableFieldInfo> GetFields(
-            Component target,
+            Type targetType,
             List<string>? debugInfo
             )
         {
-            var type = target.GetType();
-
-            if (cachedInjectableFields.TryGetValue<IReadOnlyList<InjectableFieldInfo>>(type, out var cachedFields)
+            if (cachedInjectableFields.TryGetValue<IReadOnlyList<InjectableFieldInfo>>(targetType, out var cachedFields)
                 && cachedFields is not null)
                 return cachedFields;
 
             var fields = new List<InjectableFieldInfo>(64);
 
-            var typeHierarchy = Loops.BreadthFirstSearch(type,
+            var typeHierarchy = Loops.BreadthFirstSearch(targetType,
                 static (type, loopState) =>
                 {
                     if (type == TypeofCache<MonoBehaviour>.Type || type == TypeofCache<Component>.Type)
@@ -168,7 +172,7 @@ namespace CCEnvs.UnityX.ComponentInjections
                 if (field.IsInitOnly)
                 {
                     if (CCDebug<Debug>.IsEnabled && debugInfo is not null)
-                        debugInfo.Add($"Cannot inject readonly field. Field: {field}; Type: {type}");
+                        debugInfo.Add($"Cannot inject readonly field. Field: {field}; Type: {targetType}");
 
                     continue;
                 }
@@ -178,7 +182,7 @@ namespace CCEnvs.UnityX.ComponentInjections
 
             fields.TrimExcess();
 
-            using (var cacheEntry = cachedInjectableFields.CreateEntry(type))
+            using (var cacheEntry = cachedInjectableFields.CreateEntry(targetType))
             {
                 cacheEntry.Value = fields;
                 cacheEntry.SlidingExpiration = 5.Minutes();
