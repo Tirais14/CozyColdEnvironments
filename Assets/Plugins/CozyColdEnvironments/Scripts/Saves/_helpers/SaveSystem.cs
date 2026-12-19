@@ -29,7 +29,7 @@ namespace CCEnvs.Saves
             2;
 #endif
 
-        private readonly static ConcurrentDictionary<Type, SnapshotFactory> converters = new();
+        private readonly static Dictionary<Type, SnapshotFactory> converters = new();
 
         private readonly static object convertersGate = new();
 
@@ -142,7 +142,7 @@ namespace CCEnvs.Saves
         {
             Guard.IsNotNull(type, nameof(type));
 
-            return converters.TryRemove(type, out _);
+            return converters.Remove(type, out _);
         }
 
         public static bool UnregisterType<T>()
