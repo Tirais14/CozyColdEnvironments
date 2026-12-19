@@ -115,13 +115,9 @@ namespace CCEnvs.Saves
                 return;
 
             var toProcessCount = Mathf.Clamp(monoBehs.Count, 0, BatchSize);
-
             bool isMonoBehRestored;
-
             int processedCount = 0;
-
             using var notReadyMonoBehs = ListPool<MonoBehaviourInfo>.Shared.Get();
-
             var loopFuse = LoopFuse.Create();
 
             while (processedCount++ < toProcessCount
