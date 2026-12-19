@@ -14,9 +14,11 @@ namespace CCEnvs.Saves
 {
     public sealed class SaveLoaderLazyObjectRestorer : IDisposable, IFrameRunnerWorkItem
     {
+#if UNITY_2017_1_OR_NEWER
         private readonly ConcurrentQueue<MonoBehaviourInfo> monoBehs = new();
 
         private readonly HashSet<MonoBehaviour> enquedMonoBehs = new();
+#endif
 
         private readonly SaveObjectRestorer saveLoader;
 
@@ -55,9 +57,9 @@ namespace CCEnvs.Saves
 #else
             (frameProvider ?? ObservableSystem.DefaultFrameProvider).Register(this);
 #endif
-            (frameProvider ?? UnityFrameProvider.PostLateUpdate).Register(this);
         }
 
+#if UNITY_2017_1_OR_NEWER
         public void TryEnqueue(
             MonoBehaviour monoBeh,
             string key,
@@ -96,6 +98,7 @@ namespace CCEnvs.Saves
             lock (SyncRoot)
                 enquedMonoBehs.Add(monoBeh);
         }
+#endif
 
         private bool disposed;
         public void Dispose()
@@ -116,6 +119,7 @@ namespace CCEnvs.Saves
 
         private void OnFrame()
         {
+#if UNITY_2017_1_OR_NEWER
             if (monoBehs.IsEmpty())
                 return;
 
@@ -160,6 +164,7 @@ namespace CCEnvs.Saves
 
             for (int i = 0; i < notReadyCount; i++)
                 monoBehs.Enqueue(notReadyMonoBehs.Value[i]);
+#endif
         }
 
         bool IFrameRunnerWorkItem.MoveNext(long frameCount)
@@ -179,6 +184,7 @@ namespace CCEnvs.Saves
             return true;
         }
 
+#if UNITY_2017_1_OR_NEWER
         private readonly struct MonoBehaviourInfo : IEquatable<MonoBehaviourInfo>, IComparable<MonoBehaviourInfo>
         {
             public readonly MonoBehaviour Value;
@@ -276,5 +282,6 @@ namespace CCEnvs.Saves
                 return -Comparer<bool>.Default.Compare(Value.didStart, other.Value.didStart);
             }
         }
+#endif
     }
 }
