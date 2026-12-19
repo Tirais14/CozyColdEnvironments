@@ -29,10 +29,14 @@ namespace CCEnvs.Saves.Json
             if (serializer.Context.Context is not SaveSystemStreamingContext saveSysCtx)
                 return saveEntry;
 
-            if (saveSysCtx.SaveDataVersion > saveEntry.Version)
+            if (saveSysCtx.SaveDataVersion != saveEntry.Version)
             {
-                for (long nextVersion = saveEntry.Version + 1; nextVersion < saveSysCtx.SaveDataVersion; nextVersion++)
-                    SaveEntryVersionHandler.TryUpgrade(saveEntry, nextVersion, out saveEntry);
+                using var versions = SaveEntryVersionHandler.GetVersionsFromPooled(saveEntry.Version);
+                for (int i = 0; i < versions.Count; i++)
+                {
+                    var version = versions[i];
+                    SaveEntryVersionHandler.TryUpgrade(saveEntry, version, out saveEntry);
+                }
             }
 
             return saveEntry;
