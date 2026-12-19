@@ -13,6 +13,8 @@ namespace CCEnvs.Saves
 {
     public static class SaveWrite
     {
+        public sealed class Debug { }
+
         public const string DEFAULT_SAVE_EXTENSION = "jgz";
 
         public static async ValueTask ToFileAsync(
@@ -31,7 +33,7 @@ namespace CCEnvs.Saves
 
             var file = new FileInfo(filePath);
 
-            if (CCDebug.Instance.IsEnabled)
+            if (CCDebug<Debug>.IsEnabled)
             {
                 typeof(SaveWrite).PrintLog($"Writing started:" +
                     $"{Environment.NewLine}{nameof(filePath)}: {filePath}" +
@@ -46,7 +48,7 @@ namespace CCEnvs.Saves
 
                 if (!file.Directory.Exists)
                 {
-                    if (CCDebug.Instance.IsEnabled)
+                    if (CCDebug<Debug>.IsEnabled)
                         typeof(SaveWrite).PrintLog($"Directory created: {file.Directory.FullName}");
 
                     file.Directory.Create();
@@ -142,7 +144,7 @@ namespace CCEnvs.Saves
 
             FileStream tempFileStream = tempFile.Create();
 
-            if (CCDebug.Instance.IsEnabled)
+            if (CCDebug<Debug>.IsEnabled)
                 typeof(SaveWrite).PrintLog($"Temp file created: {file.FullName}");
 
             return tempFileStream;
@@ -163,7 +165,7 @@ namespace CCEnvs.Saves
 
                 file.Delete();
 
-                if (fileExists && CCDebug.Instance.IsEnabled)
+                if (fileExists && CCDebug<Debug>.IsEnabled)
                     typeof(SaveWrite).PrintLog($"Deleted file: {file.FullName}");
             }
             catch (Exception ex)
@@ -185,7 +187,7 @@ namespace CCEnvs.Saves
 
                 file.CopyTo(backupFile.FullName);
 
-                if (CCDebug.Instance.IsEnabled)
+                if (CCDebug<Debug>.IsEnabled)
                     typeof(SaveWrite).PrintLog($"Backup created: {backupFile.FullName}");
             }
             catch (Exception ex)
