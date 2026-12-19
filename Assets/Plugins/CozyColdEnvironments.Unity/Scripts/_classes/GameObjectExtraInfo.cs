@@ -1,8 +1,10 @@
 using CCEnvs.Attributes.Serialization;
 using CCEnvs.FuncLanguage;
+using CCEnvs.UnityX.EditorSerialization;
 using Newtonsoft.Json;
 using System;
 using UnityEngine;
+using UnityEngine.Localization.SmartFormat.Utilities;
 
 #nullable enable
 namespace CCEnvs.UnityX
@@ -11,13 +13,19 @@ namespace CCEnvs.UnityX
     [SerializationDescriptor("GameObjectExtraInfo", "3a2f26f8-31d8-4f71-831f-af7446d37f30")]
     public sealed class GameObjectExtraInfo
     {
+        [SerializeField]
+        private SerializedNullable<int> persistentID;
+
         [field: SerializeField]
         [JsonProperty("persistentGUID")]
-        public string? PersistenGuid { get; init; }
+        public string? PersistenGuid { get; private set; }
 
         [field: SerializeField]
         [JsonProperty("hierarchyPath")]
-        public HierarchyPath HierarchyPath { get; init; }
+        public HierarchyPath HierarchyPath { get; private set; }
+
+        [JsonProperty("persistentID")]
+        public int? PersistentID => persistentID.Data;
 
         public GameObjectExtraInfo()
         {
@@ -29,12 +37,14 @@ namespace CCEnvs.UnityX
 
             PersistenGuid = gameObject.GetPersistentGuid();
             HierarchyPath = gameObject.GetHierarchyPath();
+            persistentID = gameObject.GetPersistentID();
         }
 
-        public GameObjectExtraInfo(string? persistenGuid, HierarchyPath hierarchyPath)
+        public GameObjectExtraInfo(string? persistenGuid, HierarchyPath hierarchyPath, int? persistentID)
         {
             PersistenGuid = persistenGuid;
             HierarchyPath = hierarchyPath;
+            this.persistentID = persistentID;
         }
 
         public Maybe<GameObject> FindGameObject(bool includeInactive = false)
@@ -42,6 +52,13 @@ namespace CCEnvs.UnityX
             if (PersistenGuid.IsNotNullOrEmpty()
                 &&
                 GameObjectHelper.FindByPersistenGuid(PersistenGuid, includeInactive).TryGetValue(out var go))
+            {
+                return go;
+            }
+
+            if (PersistentID != null
+                &&
+                GameObjectHelper.FindByPersistentID(PersistentID.Value, includeInactive).TryGetValue(out go))
             {
                 return go;
             }

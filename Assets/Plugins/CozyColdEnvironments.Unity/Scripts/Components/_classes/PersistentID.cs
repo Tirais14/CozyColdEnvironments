@@ -26,7 +26,15 @@ namespace CCEnvs.UnityX.Components
         private int value;
 
         public int Value {
-            get => value;
+            get
+            {
+                if (!didAwake && CCDebug<PersistentID>.IsEnabled)
+                {
+                    this.PrintWarning("Early getting id");
+                }
+
+                return value;
+            }
             set
             {
                 Unregister(this.value);

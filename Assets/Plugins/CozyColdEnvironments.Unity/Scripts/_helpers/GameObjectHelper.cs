@@ -14,6 +14,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using ZLinq;
 using Object = UnityEngine.Object;
 
@@ -767,6 +768,32 @@ namespace CCEnvs.UnityX
 
                 behaviour.enabled = true;
             }
+        }
+
+        public static int? GetPersistentID(this GameObject gameObject)
+        {
+            CC.Guard.IsNotNull(gameObject, nameof(gameObject));
+
+            if (!gameObject.TryGetComponent<PersistentID>(out var id)
+                || !id.HasValue
+                )
+                return null;
+
+            return id.Value;
+        }
+
+        public static Maybe<GameObject> FindByPersistentID(int id, bool includeInactive = false)
+        {
+            foreach (var persistentID in UnityEngine.Object.FindObjectsByType<PersistentID>(includeInactive ? FindObjectsInactive.Include : FindObjectsInactive.Exclude))
+            {
+                if (!persistentID.HasValue
+                    || persistentID.Value != id)
+                    continue;
+
+                return persistentID.gameObject;
+            }
+
+            return null;
         }
     }
 }

@@ -92,6 +92,19 @@ namespace CCEnvs.Saves
                 return prop ?? throw new InvalidOperationException("Cannot find property: HierarchyPath");
             });
 
+        private readonly static Lazy<PropertyInfo> gameObjectExtraInfo_PersistentID_Property = new(
+            static () =>
+            {
+                var infoType = gameObjectExtraInfoType.Value;
+
+                if (infoType is null)
+                    throw new ArgumentException(nameof(infoType));
+
+                var prop = infoType.GetProperty("PersistentID", BindingFlagsDefault.InstancePublic);
+
+                return prop ?? throw new InvalidOperationException("Cannot find property: PersistentID");
+            });
+
 #endif //UNITY_2017_1_OR_NEWER
 
         public static bool TryResolve(
@@ -126,6 +139,11 @@ namespace CCEnvs.Saves
             if (guid.IsNotNullOrWhiteSpace())
                 return guid;
 
+            var id = (int?)gameObjectExtraInfo_PersistentID_Property.Value.GetValue(extraInfo);
+
+            if (id is not null)
+                return id.Value.ToString();
+
             var path = gameObjectExtraInfo_HierarchyPath_Property.Value.GetValue(extraInfo);
 
             return path.ToString();
@@ -140,6 +158,11 @@ namespace CCEnvs.Saves
 
             if (guid.IsNotNullOrWhiteSpace())
                 return guid;
+
+            var id = (int?)gameObjectExtraInfo_PersistentID_Property.Value.GetValue(extraInfo);
+
+            if (id is not null)
+                return id.Value.ToString();
 
             var path = gameObjectExtraInfo_HierarchyPath_Property.Value.GetValue(extraInfo);
 

@@ -1,5 +1,6 @@
 using CCEnvs.Attributes;
 using CCEnvs.Diagnostics;
+using CCEnvs.Factories;
 using CCEnvs.Json;
 using CCEnvs.Linq;
 using CCEnvs.Patterns.Commands;
@@ -34,6 +35,8 @@ namespace CCEnvs.Saves
         private readonly static object convertersGate = new();
 
         private readonly static ObservableDictionary<string, SaveArchive> archives = new(1, null);
+
+        private readonly static Dictionary<Type, IFactory<>>
 
         private static JsonSerializerSettings serializerSettings = GetDefaultSerializerSettings();
 
