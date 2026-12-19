@@ -40,33 +40,33 @@ namespace CCEnvs.Factories
 
         public static class Async
         {
-#if UNITASK_PLUGIN
-            public static IFactory<Cysharp.Threading.Tasks.UniTask<TOut>> Create<TOut>(Func<Cysharp.Threading.Tasks.UniTask<TOut>> factory)
-            {
-                return new AnonymousFactory<Cysharp.Threading.Tasks.UniTask<TOut>>(factory);
-            }
+//#if UNITASK_PLUGIN
+//            public static IFactory<Cysharp.Threading.Tasks.UniTask<TOut>> Create<TOut>(Func<Cysharp.Threading.Tasks.UniTask<TOut>> factory)
+//            {
+//                return new AnonymousFactory<Cysharp.Threading.Tasks.UniTask<TOut>>(factory);
+//            }
 
-            public static IFactory<T, Cysharp.Threading.Tasks.UniTask<TOut>> Create<T, TOut>(Func<T, Cysharp.Threading.Tasks.UniTask<TOut>> factory)
-            {
-                return new AnonymousFactory<T, Cysharp.Threading.Tasks.UniTask<TOut>>(factory);
-            }
+//            public static IFactory<T, Cysharp.Threading.Tasks.UniTask<TOut>> Create<T, TOut>(Func<T, Cysharp.Threading.Tasks.UniTask<TOut>> factory)
+//            {
+//                return new AnonymousFactory<T, Cysharp.Threading.Tasks.UniTask<TOut>>(factory);
+//            }
 
-            public static IFactory<T, T1, Cysharp.Threading.Tasks.UniTask<TOut>> Create<T, T1, TOut>(Func<T, T1, Cysharp.Threading.Tasks.UniTask<TOut>> factory)
-            {
-                return new AnonymousFactory<T, T1, Cysharp.Threading.Tasks.UniTask<TOut>>(factory);
-            }
+//            public static IFactory<T, T1, Cysharp.Threading.Tasks.UniTask<TOut>> Create<T, T1, TOut>(Func<T, T1, Cysharp.Threading.Tasks.UniTask<TOut>> factory)
+//            {
+//                return new AnonymousFactory<T, T1, Cysharp.Threading.Tasks.UniTask<TOut>>(factory);
+//            }
 
-            public static IFactory<T, T1, T2, Cysharp.Threading.Tasks.UniTask<TOut>> Create<T, T1, T2, TOut>(Func<T, T1, T2, Cysharp.Threading.Tasks.UniTask<TOut>> factory)
-            {
-                return new AnonymousFactory<T, T1, T2, Cysharp.Threading.Tasks.UniTask<TOut>>(factory);
-            }
+//            public static IFactory<T, T1, T2, Cysharp.Threading.Tasks.UniTask<TOut>> Create<T, T1, T2, TOut>(Func<T, T1, T2, Cysharp.Threading.Tasks.UniTask<TOut>> factory)
+//            {
+//                return new AnonymousFactory<T, T1, T2, Cysharp.Threading.Tasks.UniTask<TOut>>(factory);
+//            }
 
-            public static IFactory<Cysharp.Threading.Tasks.UniTask<TOut>> Create<TState, TOut>(TState state, Func<TState, Cysharp.Threading.Tasks.UniTask<TOut>> factory)
-            {
-                return new AnonymousStatedFactory<TState, Cysharp.Threading.Tasks.UniTask<TOut>>(state, factory);
-            }
+//            public static IFactory<Cysharp.Threading.Tasks.UniTask<TOut>> Create<TState, TOut>(TState state, Func<TState, Cysharp.Threading.Tasks.UniTask<TOut>> factory)
+//            {
+//                return new AnonymousStatedFactory<TState, Cysharp.Threading.Tasks.UniTask<TOut>>(state, factory);
+//            }
 
-#else
+//#else
             public static IFactory<System.Threading.Tasks.ValueTask<TOut>> Create<TOut>(Func<System.Threading.Tasks.ValueTask<TOut>> factory)
             {
                 return new AnonymousFactory<System.Threading.Tasks.ValueTask<TOut>>(factory);
@@ -91,7 +91,7 @@ namespace CCEnvs.Factories
             {
                 return new AnonymousStatedFactory<TState, System.Threading.Tasks.ValueTask<TOut>>(state, factory);
             }
-#endif
+//#endif
         }
     }
 }

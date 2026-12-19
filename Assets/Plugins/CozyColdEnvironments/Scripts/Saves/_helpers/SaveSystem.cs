@@ -1,5 +1,6 @@
 using CCEnvs.Attributes;
 using CCEnvs.Diagnostics;
+using CCEnvs.Disposables;
 using CCEnvs.Factories;
 using CCEnvs.Json;
 using CCEnvs.Linq;
@@ -36,7 +37,7 @@ namespace CCEnvs.Saves
 
         private readonly static ObservableDictionary<string, SaveArchive> archives = new(1, null);
 
-        private readonly static Dictionary<Type, IFactory<>>
+        private readonly static Dictionary<Type, IFactory<string, object>> typeFactories = new();
 
         private static JsonSerializerSettings serializerSettings = GetDefaultSerializerSettings();
 
@@ -54,6 +55,8 @@ namespace CCEnvs.Saves
             get => serializerSettings;
             set => serializerSettings = value ?? GetDefaultSerializerSettings();
         }
+
+        public static IReadOnlyDictionary<Type, IFactory<string, object>> TypeFactories => typeFactories;
 
         public static SaveObjectRestorer ObjectRestorer { get; } = new();
 
@@ -153,6 +156,22 @@ namespace CCEnvs.Saves
             return UnregisterType(typeof(T));
         }
 
+        public static bool UnregisterTypeFactory(Type type) => typeFactories.Remove(type);
+        public static bool UnregisterTypeFactory<T>() => UnregisterTypeFactory(typeof(T));
+
+        public static IDisposable RegisterTypeFactory(Type type, IFactory<string, object> factory)
+        {
+            Guard.IsNotNull(type, nameof(type));
+            CC.Guard.IsNotNull(factory, nameof(factory));
+
+            typeFactories.Add(type, factory);
+            return CCDisposable.Create(type, type => UnregisterTypeFactory(type));
+        }
+        public static IDisposable RegisterTypeFactory<T>(IFactory<string, T> factory)
+        {
+            return RegisterTypeFactory(typeof(T), Factory.Create<IFactory<string, T>, string?, object>(factory, (factory, key) => factory.Create(key)!));
+        }
+
         public static SnapshotFactory ResolveConverter(Type type)
         {
             Guard.IsNotNull(type, nameof(type));
@@ -172,6 +191,9 @@ namespace CCEnvs.Saves
         {
             return ResolveConverter(typeof(T));
         }
+
+        public static IFactory<string, object> ResolveTypeFactory(Type type) => typeFactories[type];
+        public static IFactory<string, T> ResolveTypeFactory<T>() => Factory.Create<IFactory<string, object>, string?, T>(typeFactories[typeof(T)], (factory, key) => (T)factory.Create(key));
 
         private static JsonSerializerSettings GetDefaultSerializerSettings()
         {
