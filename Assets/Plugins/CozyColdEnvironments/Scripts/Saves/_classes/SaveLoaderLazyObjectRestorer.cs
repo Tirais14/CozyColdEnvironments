@@ -1,8 +1,8 @@
-﻿#if UNITY_2017_1_OR_NEWER
-using CCEnvs.Collections;
+﻿using CCEnvs.Collections;
 using CCEnvs.Diagnostics;
 using CCEnvs.Pools;
 using CommunityToolkit.Diagnostics;
+using Humanizer;
 using R3;
 using System;
 using System.Collections.Concurrent;
@@ -50,6 +50,11 @@ namespace CCEnvs.Saves
             Guard.IsNotNull(saveLoader, nameof(saveLoader));
 
             this.saveLoader = saveLoader;
+#if UNITY_2017_1_OR_NEWER
+            (frameProvider ?? UnityFrameProvider.PostLateUpdate).Register(this);
+#else
+            (frameProvider ?? ObservableSystem.DefaultFrameProvider).Register(this);
+#endif
             (frameProvider ?? UnityFrameProvider.PostLateUpdate).Register(this);
         }
 
@@ -273,4 +278,3 @@ namespace CCEnvs.Saves
         }
     }
 }
-#endif
