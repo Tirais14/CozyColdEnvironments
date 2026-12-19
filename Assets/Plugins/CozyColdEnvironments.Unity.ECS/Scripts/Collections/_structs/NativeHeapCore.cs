@@ -72,8 +72,7 @@ namespace CCEnvs.UnityX.ECS.Collections
 
         public bool Contains(T item) => IndexOf(item) >= 0;
 
-        public T this[int index]
-        {
+        public T this[int index] {
             get => _items[index];
             set => ReplaceAt(index, value);
         }

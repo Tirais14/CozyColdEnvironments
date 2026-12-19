@@ -8,7 +8,7 @@ namespace CCEnvs.UnityX.ECS
     public static class EntityHelper
     {
         public static void SetPosition(
-            in EntityCommandBuffer ecb, 
+            in EntityCommandBuffer ecb,
             ComponentLookup<LocalTransform> transformLookup,
             in ComponentLookup<Parent> parentLookup,
             in ComponentLookup<LocalToWorld> localToWorldLookup,

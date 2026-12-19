@@ -27,8 +27,7 @@ namespace CCEnvs.UnityX.ECS.Collections
         public int IndexOf(T item) => _core.IndexOf(item);
         public bool Contains(T item) => _core.Contains(item);
 
-        public T this[int index]
-        {
+        public T this[int index] {
             get => _core[index];
             set => _core[index] = value;
         }

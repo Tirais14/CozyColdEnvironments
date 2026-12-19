@@ -1,7 +1,6 @@
 using CCEnvs.Attributes;
 using CCEnvs.Disposables;
 using CCEnvs.Reflection;
-using CCEnvs.TypeMatching;
 using CommunityToolkit.Diagnostics;
 using Humanizer;
 using Microsoft.Extensions.Caching.Memory;
@@ -132,7 +131,7 @@ namespace CCEnvs.UnityX.UI.Elements
         {
             rootElement = root;
             OnRootElementChanged(root);
-            
+
             if (root is null)
             {
                 CleanupRootElement();
@@ -144,7 +143,7 @@ namespace CCEnvs.UnityX.UI.Elements
             DisposeViewModelBindings();
             OnSetViewModel(ViewModel);
 
-            OnRootElementOrViewModelChangedInternal(root, ViewModel);   
+            OnRootElementOrViewModelChangedInternal(root, ViewModel);
         }
 
         private void BindRootElement()

@@ -1,9 +1,7 @@
 #nullable enable
-using System;
-
 namespace CCEnvs.Services
 {
-    public class ServiceInstanceBinderGeneric<T> 
+    public class ServiceInstanceBinderGeneric<T>
         :
         IServiceBinder<T>,
         IServiceBindingNotBoundStateAccessor,

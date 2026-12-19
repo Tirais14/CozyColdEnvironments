@@ -9,21 +9,21 @@ namespace CCEnvs
 
         public int Part1 {
 #if UNITY_BURST
-        [Unity.Burst.BurstCompile]
+            [Unity.Burst.BurstCompile]
 #endif
             readonly get => (int)(Value & 0xFFFFFFFFL);
 #if UNITY_BURST
-        [Unity.Burst.BurstCompile]
+            [Unity.Burst.BurstCompile]
 #endif
             set => Value = (Value & unchecked((long)0xFFFFFFFF00000000UL)) | (uint)value;
         }
         public int Part2 {
 #if UNITY_BURST
-        [Unity.Burst.BurstCompile]
+            [Unity.Burst.BurstCompile]
 #endif
             readonly get => (int)(Value >> 32);
 #if UNITY_BURST
-        [Unity.Burst.BurstCompile]
+            [Unity.Burst.BurstCompile]
 #endif
             set => Value = (Value & 0x00000000FFFFFFFFL) | ((long)value << 32);
         }

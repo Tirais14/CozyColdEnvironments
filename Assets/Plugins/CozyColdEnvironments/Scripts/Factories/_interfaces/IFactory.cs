@@ -230,7 +230,7 @@ namespace CCEnvs.Factories
                 .AddProperty("FoundMethods", methods.SequenceToString())
                 .ToStringAndDispose()
                 );
-        } 
+        }
 
         [OnInstallExecutable]
         private static void OnInstall()

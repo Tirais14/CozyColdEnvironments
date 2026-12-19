@@ -3,6 +3,6 @@ namespace CCEnvs.Services
 {
     public interface ISingleBindable
     {
-        
+
     }
 }

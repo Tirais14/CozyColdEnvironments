@@ -1,6 +1,5 @@
 using CCEnvs.UnityX.Components;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,7 +17,7 @@ namespace CCEnvs.UnityX
 
         private static CoroutineBehaviour GetOrCreateBehaviour()
         {
-            if (!behaviour.TryGetTarget(out var beh) 
+            if (!behaviour.TryGetTarget(out var beh)
                 || beh == null)
             {
                 var go = new GameObject("coroutine-behaviour");

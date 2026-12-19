@@ -3,7 +3,7 @@ using CCEnvs.Factories;
 #nullable enable
 namespace CCEnvs.Services
 {
-    public class ServiceFactoryIDBinderGeneric<T> 
+    public class ServiceFactoryIDBinderGeneric<T>
         :
         IServiceBinder<T>,
         IServiceBindingIDProvider,

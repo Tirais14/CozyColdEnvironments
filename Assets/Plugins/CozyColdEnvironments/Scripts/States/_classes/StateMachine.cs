@@ -1,7 +1,7 @@
 using CCEnvs.Diagnostics;
 using CCEnvs.Linq;
-using CCEnvs.States;
 using CCEnvs.Reflection;
+using CCEnvs.States;
 using CommunityToolkit.Diagnostics;
 using R3;
 using System;
@@ -126,7 +126,7 @@ namespace CCEnvs.UnityX.States
             {
                 SetState(node.State);
                 return;
-            }    
+            }
 
             SetState(stateType.GetName(TypeNameConvertingAttributes.None));
         }
@@ -255,13 +255,13 @@ namespace CCEnvs.UnityX.States
                 _currentNode.Dispose();
                 Utilizable.UtilizeOrDisposeEach(nodes.SelectValue(x => x.State), bufferized: false);
                 Utilizable.UtilizeOrDisposeEach(nodes.SelectValue(), bufferized: false);
-            }    
+            }
         }
 
         private bool TryFindNode(Type? stateType, [NotNullWhen(true)] out IStateNode? result)
         {
             if (stateType is null
-                || (!typedNodes.TryGetValue(stateType, out var node) 
+                || (!typedNodes.TryGetValue(stateType, out var node)
                 && !nodes.TryGetValue(stateType.GetName(TypeNameConvertingAttributes.None), out node)))
             {
                 result = null;

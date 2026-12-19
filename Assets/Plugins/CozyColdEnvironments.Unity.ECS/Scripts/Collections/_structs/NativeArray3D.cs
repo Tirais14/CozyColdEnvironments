@@ -10,13 +10,13 @@ using Unity.Mathematics;
 #nullable enable
 namespace CCEnvs.UnityX.ECS.Collections
 {
-    public struct NativeArray3D<T> 
-        : 
+    public struct NativeArray3D<T>
+        :
         IEnumerable<T>,
-        IDisposable, 
+        IDisposable,
         INativeDisposable,
         IEquatable<NativeArray3D<T>>
-        
+
         where T : struct
     {
         public readonly struct ReadOnly : IEnumerable<T>, IEquatable<ReadOnly>
@@ -249,7 +249,7 @@ namespace CCEnvs.UnityX.ECS.Collections
         {
             return x < Size.x &&
                    x >= 0 &&
-                   y < Size.y && 
+                   y < Size.y &&
                    y >= 0 &&
                    z < Size.z &&
                    z >= 0;

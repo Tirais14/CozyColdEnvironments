@@ -1,14 +1,13 @@
 using CCEnvs.Factories;
-using System;
 
 #nullable enable
 namespace CCEnvs.Services
 {
     public class ServiceFactoryBinderGeneric<T>
         :
-        IServiceBinder<T>, 
-        IServiceBindingNotBoundStateAccessor, 
-        IServiceBindingFactoryProvider<T>, 
+        IServiceBinder<T>,
+        IServiceBindingNotBoundStateAccessor,
+        IServiceBindingFactoryProvider<T>,
         IServiceBindingLazyStateAccessor,
         ITransientBindable,
         ISingleBindable,

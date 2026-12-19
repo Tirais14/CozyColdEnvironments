@@ -4,7 +4,6 @@ using CommunityToolkit.Diagnostics;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine.Localization.SmartFormat.Utilities;
 
 #nullable enable
 namespace CCEnvs.UnityX.Components

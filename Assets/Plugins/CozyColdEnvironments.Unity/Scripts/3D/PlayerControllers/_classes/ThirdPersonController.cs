@@ -1,5 +1,3 @@
-using CCEnvs.UnityX.Components;
-using CCEnvs.UnityX.InputSystem.Rx;
 using UnityEngine;
 
 #nullable enable

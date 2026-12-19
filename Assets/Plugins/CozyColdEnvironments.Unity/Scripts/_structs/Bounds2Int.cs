@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using UnityEngine;
 
 namespace UnityEngine
 {
@@ -88,7 +87,7 @@ namespace UnityEngine
             }
 
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            readonly void  IDisposable.Dispose()
+            readonly void IDisposable.Dispose()
             {
             }
         }

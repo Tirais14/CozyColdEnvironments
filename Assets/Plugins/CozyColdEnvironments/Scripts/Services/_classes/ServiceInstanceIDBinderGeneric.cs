@@ -3,7 +3,7 @@ using System;
 #nullable enable
 namespace CCEnvs.Services
 {
-    public class ServiceInstanceIDBinderGeneric<T> 
+    public class ServiceInstanceIDBinderGeneric<T>
         :
         IServiceBinder,
         IServiceBindingIDProvider,

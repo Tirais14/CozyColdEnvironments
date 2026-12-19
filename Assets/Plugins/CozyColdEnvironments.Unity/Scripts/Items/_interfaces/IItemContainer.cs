@@ -1,7 +1,6 @@
 #nullable enable
 using CCEnvs.Pools;
 using CCEnvs.TypeMatching;
-using Unity.Scripting.LifecycleManagement.CodeGen;
 
 namespace CCEnvs.UnityX.Items
 {

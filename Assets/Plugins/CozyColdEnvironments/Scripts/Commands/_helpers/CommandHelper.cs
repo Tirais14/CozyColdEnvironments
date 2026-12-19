@@ -1,6 +1,5 @@
 using System;
 using System.Threading.Tasks;
-using CCEnvs.Diagnostics;
 using CCEnvs.Pools;
 using CCEnvs.Threading.Tasks;
 
@@ -162,7 +161,7 @@ namespace CCEnvs.Patterns.Commands
                 simpleCommand.Execute();
             else if (command is ICommandAsync asyncCommand)
                 asyncCommand.ExecuteAsync().Forget(asyncFallback);
-                
+
         }
     }
 }

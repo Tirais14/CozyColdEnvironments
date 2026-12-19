@@ -826,7 +826,7 @@ namespace CCEnvs.UnityX.Items
         public bool TryFindContainer(TItem item, [NotNullWhen(true)] out TContainer? result)
         {
             CC.Guard.IsNotNull(item, nameof(item));
-            
+
             if (!occupiedContainers.TryGetValue(item, out var containers))
             {
                 result = default;

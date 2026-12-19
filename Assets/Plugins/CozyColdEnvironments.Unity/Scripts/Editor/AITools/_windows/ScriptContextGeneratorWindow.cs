@@ -20,7 +20,6 @@ using System.Runtime.Serialization;
 using System.Threading;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Localization.SmartFormat.Utilities;
 using UnityEngine.UIElements;
 
 #nullable enable

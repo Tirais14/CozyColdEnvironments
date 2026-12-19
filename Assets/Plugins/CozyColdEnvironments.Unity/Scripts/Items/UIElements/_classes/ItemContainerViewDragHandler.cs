@@ -1,6 +1,5 @@
 using CCEnvs.Diagnostics;
 using CCEnvs.UnityX.ComponentInjections;
-using CCEnvs.UnityX.Items;
 using CCEnvs.UnityX.UI;
 using CCEnvs.UnityX.UI.Elements;
 using UnityEngine;

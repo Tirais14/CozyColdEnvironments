@@ -3,7 +3,7 @@ using CommunityToolkit.Diagnostics;
 using System;
 
 #nullable enable
-namespace CCEnvs.Services   
+namespace CCEnvs.Services
 {
     public class ServiceBinderNonGeneric
     {

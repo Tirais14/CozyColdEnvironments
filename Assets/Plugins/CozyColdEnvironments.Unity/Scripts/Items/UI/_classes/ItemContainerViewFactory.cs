@@ -1,15 +1,8 @@
-using CCEnvs.Collections;
-using CCEnvs.Diagnostics;
-using CCEnvs.Factories;
-using CCEnvs.UnityX.UI;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using UnityEditor.Localization.Plugins.XLIFF.V12;
 using UnityEngine;
-using ZLinq;
 using Object = UnityEngine.Object;
 
 #nullable enable
@@ -55,7 +48,7 @@ namespace CCEnvs.UnityX.Items.UI
                 }
             }
 
-                return instances;
+            return instances;
         }
 
         protected virtual void OnInstantiated(GameObject gameObject)

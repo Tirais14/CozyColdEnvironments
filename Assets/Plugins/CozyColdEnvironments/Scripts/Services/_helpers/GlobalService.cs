@@ -49,7 +49,7 @@ namespace CCEnvs.Services
                     valueRef.SetTarget(value);
                     IsResolved = value.IsNotNull();
                     resolvedID = id;
-                    CCServices.RegisterOnUnbindCallback(typeof(T), Reset, id); 
+                    CCServices.RegisterOnUnbindCallback(typeof(T), Reset, id);
                 }
             }
 

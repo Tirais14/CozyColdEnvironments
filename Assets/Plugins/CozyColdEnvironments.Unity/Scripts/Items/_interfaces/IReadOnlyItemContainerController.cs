@@ -62,7 +62,7 @@ namespace CCEnvs.UnityX.Items
 
         new IEnumerable<TContainer> OrderedContainers { get; }
 
-        new TContainer? ContainerSample { get;}
+        new TContainer? ContainerSample { get; }
 
         IItemContainer IReadOnlyItemContainerController.this[int id] => this[id];
 

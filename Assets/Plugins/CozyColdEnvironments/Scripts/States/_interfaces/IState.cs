@@ -1,6 +1,4 @@
 #nullable enable
-using System;
-
 namespace CCEnvs.States
 {
     public interface IState

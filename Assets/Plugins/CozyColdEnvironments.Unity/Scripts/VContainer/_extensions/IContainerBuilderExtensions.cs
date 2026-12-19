@@ -8,7 +8,6 @@ using System;
 using System.Threading;
 using UnityEngine;
 using VContainer;
-using VContainer.Unity;
 
 #nullable enable
 namespace CCEnvs.Unity.VContainer
@@ -31,7 +30,7 @@ namespace CCEnvs.Unity.VContainer
         public static RegistrationBuilder RegisterComponentInHierarchyCustom<T>(this IContainerBuilder builder, bool includeInactive = false)
         {
             CC.Guard.IsNotNull(builder, nameof(builder));
-            
+
             var component = GameObjectQuery.World.FromChildrens().IncludeInactive(includeInactive).Component<T>().Strict();
             builder.RegisterBuildCallback(container =>
             {

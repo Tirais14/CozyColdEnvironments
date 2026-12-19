@@ -50,7 +50,7 @@ namespace CCEnvs.UnityX.Editr.AITools
                 if (i++ == 0)
                 {
                     sb.AppendLine("//----Query Start----");
-                   
+
                     if (includeQuery)
                     {
                         sb.Append("//");

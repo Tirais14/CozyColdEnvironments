@@ -5,7 +5,7 @@ using System;
 #nullable enable
 namespace CCEnvs.Services
 {
-    public class ServiceFactoryBinderNonGeneric 
+    public class ServiceFactoryBinderNonGeneric
         :
         IServiceBinder,
         IServiceBindingNotBoundStateAccessor,

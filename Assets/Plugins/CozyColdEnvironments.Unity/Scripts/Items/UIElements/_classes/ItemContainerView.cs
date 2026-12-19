@@ -1,6 +1,4 @@
 using CCEnvs.Disposables;
-using CCEnvs.UnityX.ComponentInjections;
-using CCEnvs.UnityX.UI;
 using CCEnvs.UnityX.UI.Elements;
 using R3;
 using System;

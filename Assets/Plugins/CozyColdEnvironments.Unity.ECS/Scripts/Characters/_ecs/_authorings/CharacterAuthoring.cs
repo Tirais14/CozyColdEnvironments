@@ -78,7 +78,7 @@ namespace CCEnvs.UnityX.ECS.Characters
                     });
 
                 AddComponent<CharacterGroundCastResult>(e);
-                AddComponent(e, CharacterRotation.Default); 
+                AddComponent(e, CharacterRotation.Default);
             }
         }
     }

@@ -1,8 +1,6 @@
 using CCEnvs.Factories;
 using CommunityToolkit.Diagnostics;
 using System;
-using System.Runtime.CompilerServices;
-using UnityEngine;
 
 #nullable enable
 namespace CCEnvs.Services
@@ -10,8 +8,8 @@ namespace CCEnvs.Services
     public class ServiceFactoryIDBinderNonGeneric
         :
         IServiceBinder,
-        IServiceBindingNotBoundStateAccessor, 
-        IServiceBindingIDProvider, 
+        IServiceBindingNotBoundStateAccessor,
+        IServiceBindingIDProvider,
         IServiceBindingFactoryProvider,
         IServiceBindingLazyStateAccessor,
         ISingleBindable,

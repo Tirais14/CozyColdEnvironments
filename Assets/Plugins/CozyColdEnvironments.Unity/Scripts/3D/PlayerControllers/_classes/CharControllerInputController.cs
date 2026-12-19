@@ -46,7 +46,7 @@ namespace CCEnvs.UnityX.D3
 
         public bool RunToggle {
             get => runToggle;
-            set => runToggle = value;   
+            set => runToggle = value;
         }
 
         protected override void Start()

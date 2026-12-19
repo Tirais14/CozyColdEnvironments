@@ -97,7 +97,7 @@ namespace CCEnvs.Threading.Tasks
         {
             Guard.IsNotNull(moveNext, nameof(moveNext));
 
-            while(!cancellationToken.IsCancellationRequested && moveNext())
+            while (!cancellationToken.IsCancellationRequested && moveNext())
                 await UniTask.Yield(timing, cancellationToken);
         }
         public static async UniTask Update<TState>(
@@ -115,7 +115,7 @@ namespace CCEnvs.Threading.Tasks
 
         public static async UniTask Timer(
             TimeSpan dueTime,
-            Action? action = null, 
+            Action? action = null,
             PlayerLoopTiming timing = PlayerLoopTiming.Update,
             bool unsacledDeltaTime = false,
             CancellationToken cancellationToken = default

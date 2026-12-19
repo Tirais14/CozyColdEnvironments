@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace CCEnvs
 {
     public static class RandomHelper
