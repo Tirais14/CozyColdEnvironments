@@ -9,16 +9,16 @@ namespace CCEnvs.Saves
 {
     [Serializable]
     [SerializationDescriptor("Saves.SaveUnit", "77478f05-ab2b-4cb0-b420-39baf8fd8452")]
-    public readonly struct SaveEntry : IEquatable<SaveEntry>
+    public struct SaveEntry : IEquatable<SaveEntry>
     {
         [JsonProperty("version")]
-        public long Version { get; init; }
+        public long Version { get; private set; }
 
         [JsonProperty("key")]
-        public string Key { get; init; }
+        public string Key { get; private set; }
 
         [JsonProperty("snapshot")]
-        public ISnapshot Snapshot { get; init; }
+        public ISnapshot Snapshot { get; private set; }
 
         public SaveEntry(long version, string key, ISnapshot snapshot)
         {
@@ -30,7 +30,7 @@ namespace CCEnvs.Saves
             Snapshot = snapshot;
         }
 
-        public void Deconstruct(out string key, out ISnapshot snapshot)
+        public readonly void Deconstruct(out string key, out ISnapshot snapshot)
         {
             key = Key;
             snapshot = Snapshot;
