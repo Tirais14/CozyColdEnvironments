@@ -18,11 +18,11 @@ namespace CCEnvs.Saves
     {
         private readonly CancellationTokenSource disposeCancellationTokenSource = new();
 
-        private readonly CompositeDisposable disposables = new();
+        private readonly CCCompositeDisposable disposables = new();
 
-        private readonly Dictionary<string, CompositeDisposable> archiveDisposables = new();
-        private readonly Dictionary<string, CompositeDisposable> catalogDisposables = new();
-        private readonly Dictionary<string, CompositeDisposable> groupDisposables = new();
+        private readonly Dictionary<string, CCCompositeDisposable> archiveDisposables = new();
+        private readonly Dictionary<string, CCCompositeDisposable> catalogDisposables = new();
+        private readonly Dictionary<string, CCCompositeDisposable> groupDisposables = new();
         private readonly Dictionary<string, SaveData> groupSaveDatas = new();
 
         private readonly SaveLoaderLazyObjectRestorer lazyObjectRestorer;
