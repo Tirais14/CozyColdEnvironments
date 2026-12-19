@@ -42,9 +42,7 @@ namespace CCEnvs.Saves.Json
                 try
                 {
                     key = jProp.Name;
-
                     entry = jProp.Value.ToObject<SaveEntry>(serializer);
-
                     dictionary.Add(key, entry);
                 }
                 catch (Exception ex)
