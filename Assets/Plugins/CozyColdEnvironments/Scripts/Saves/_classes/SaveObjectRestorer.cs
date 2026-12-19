@@ -306,10 +306,10 @@ namespace CCEnvs.Saves
             var disposables = groupDisposables.GetOrCreateNew(group.Name);
 
             group.Loader.ObserveLoadSaveData()
-                .Subscribe((@this: this, group),
-                static (saveData, args) =>
+                .Subscribe(group,
+                (saveData, group) =>
                 {
-                    args.@this.OnGroupLoaded(args.group);
+                    OnGroupLoaded(group);
                 })
                 .AddTo(disposables);
         }
