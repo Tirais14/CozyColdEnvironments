@@ -33,7 +33,7 @@ namespace CCEnvs.UnityX.Items.UI
                 cancellationToken: cancellationToken
                 );
 
-                deactivationScope.LinkGameObjects(instances);
+               deactivationScope.LinkGameObjects(instances);
 
                 for (int i = 0; i < instances.Length; i++)
                 {
