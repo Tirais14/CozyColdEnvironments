@@ -18,6 +18,8 @@ namespace CCEnvs
 
         public readonly TValue? Raw => value;
 
+        public readonly Exception? Exception => exception;
+
         public Result(TValue value)
             :
             this()

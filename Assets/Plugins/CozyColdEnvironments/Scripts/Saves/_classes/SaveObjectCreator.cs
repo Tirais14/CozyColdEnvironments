@@ -20,7 +20,7 @@ namespace CCEnvs.Saves
         private readonly Dictionary<string, CCCompositeDisposable> catalogBindings = new();
         private readonly Dictionary<string, CCCompositeDisposable> groupBindings = new();
 
-        private readonly Dictionary<string, object> objects = new();
+        private readonly Dictionary<(string GroupPath, string Key), object> objects = new();
 
         public SaveObjectCreator()
         {
@@ -40,23 +40,60 @@ namespace CCEnvs.Saves
             groupBindings.Values.DisposeEach();
         }
 
-        private void OnGroupObjectAdd(DictionaryAddEvent<string, object> ev)
+        private void OnSaveDataEntryAdd(DictionaryAddEvent<string, SaveEntry> ev, SaveGroup group)
         {
+            if (group.ObservableObjects.ContainsKey(ev.Key)
+                || !SaveSystem.TryFindTypeFactory(ev.Value.Snapshot.TargetType, out var factory)
+                )
+                return;
 
+            var obj = factory(ev.Key);
+            group.RegisterObject(obj, ev.Key);
+            objects.Add((group.GetFullPath(), ev.Key), obj);
+        }
+
+        private void OnSaveDataEntryRemove(DictionaryRemoveEvent<string, SaveEntry> ev, SaveGroup group)
+        {
+            group.UnregisterObject(ev.Key);
+
+            if (objects.Remove((group.GetFullPath(), ev.Key), out var obj))
+            {
+                if (!SaveSystem.TryFindTypeDestructor(ev.Value.Snapshot.TargetType, out var destructor))
+                    destructor = SaveSystem.DefaultTypeDestructor;
+
+                destructor(obj);
+            }
+        }
+
+        private void OnSaveDataEntryReplace(DictionaryReplaceEvent<string, SaveEntry> ev, SaveGroup group)
+        {
+            var removeEv = new DictionaryRemoveEvent<string, SaveEntry>(ev.Key, ev.OldValue);
+            OnSaveDataEntryRemove(removeEv, group);
+
+            var addEv = new DictionaryAddEvent<string, SaveEntry>(ev.Key, ev.NewValue);
+            OnSaveDataEntryAdd(addEv, group);
         }
 
         private void OnGroupAdd(DictionaryAddEvent<string, SaveGroup> ev)
         {
-            var bindings = groupBindings.GetOrCreateNew(ev.Value.Name);
+            var bindings = groupBindings.GetOrCreateNew(ev.Value.GetFullPath());
 
-            ev.Value.ObservableObjects.ObserveDictionaryAdd(disposeTokenSource.Token)
-                .Subscribe(OnGroupObjectAdd)
-                .AddTo()
+            ev.Value.SaveData.SaveEntries.ObserveDictionaryAdd(disposeTokenSource.Token)
+                .Subscribe(ev.Value, OnSaveDataEntryAdd)
+                .AddTo(bindings);
+
+            ev.Value.SaveData.SaveEntries.ObserveDictionaryRemove(disposeTokenSource.Token)
+                .Subscribe(ev.Value, OnSaveDataEntryRemove)
+                .AddTo(bindings);
+
+            ev.Value.SaveData.SaveEntries.ObserveDictionaryReplace(disposeTokenSource.Token)
+                .Subscribe(ev.Value, OnSaveDataEntryReplace)
+                .AddTo(bindings);
         }
 
         private void OnCatalogAdd(DictionaryAddEvent<string, SaveCatalog> ev)
         {
-            var bindings = catalogBindings.GetOrCreateNew(ev.Value.Path);
+            var bindings = catalogBindings.GetOrCreateNew(ev.Value.GetFullPath());
 
             ev.Value.Groups.ObserveDictionaryAdd(disposeTokenSource.Token)
                 .Subscribe(OnGroupAdd)
@@ -74,13 +111,34 @@ namespace CCEnvs.Saves
 
         private void BindArchiveAdd()
         {
-            SaveSystem.Archives.ObserveAdd(disposeTokenSource.Token)
-                .Subscribe()
+            SaveSystem.Archives.ObserveDictionaryAdd(disposeTokenSource.Token)
+                .Subscribe(OnArchiveAdd)
+                .AddTo(bindings);
         }
 
-        private void BindCatalogAdd()
+        private void OnGroupRemove(DictionaryRemoveEvent<string, SaveGroup> ev)
         {
-            
+            if (groupBindings.Remove(ev.Value.GetFullPath(), out var bindings))
+                bindings.Dispose();
+        }
+
+        private void OnCatalogRemove(DictionaryRemoveEvent<string, SaveCatalog> ev)
+        {
+            if (catalogBindings.Remove(ev.Value.GetFullPath(), out var bindings))
+                bindings.Dispose();
+        }
+
+        private void OnArchiveRemove(DictionaryRemoveEvent<string, SaveArchive> ev)
+        {
+            if (archiveBindings.Remove(ev.Value.Path, out var bindings))
+                bindings.Dispose();
+        }
+
+        private void BindArchiveRemove()
+        {
+            SaveSystem.Archives.ObserveDictionaryRemove(disposeTokenSource.Token)
+                .Subscribe(OnArchiveRemove)
+                .AddTo(bindings);
         }
     }
 }

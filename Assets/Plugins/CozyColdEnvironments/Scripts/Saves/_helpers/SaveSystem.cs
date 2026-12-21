@@ -1,20 +1,20 @@
 using CCEnvs.Attributes;
 using CCEnvs.Diagnostics;
 using CCEnvs.Disposables;
-using CCEnvs.Factories;
 using CCEnvs.Json;
 using CCEnvs.Linq;
 using CCEnvs.Patterns.Commands;
 using CCEnvs.Reflection;
 using CCEnvs.Saves.Json;
 using CCEnvs.Snapshots;
+using CCEnvs.TypeMatching;
 using CommunityToolkit.Diagnostics;
 using Newtonsoft.Json;
 using ObservableCollections;
 using R3;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -37,7 +37,9 @@ namespace CCEnvs.Saves
 
         private readonly static ObservableDictionary<string, SaveArchive> archives = new(1, null);
 
-        private readonly static Dictionary<Type, IFactory<string, object>> typeFactories = new();
+        private readonly static Dictionary<Type, TypeFactory> typeFactories = new();
+
+        private readonly static Dictionary<Type, TypeDestructor> typeDestructors = new();
 
         private static JsonSerializerSettings serializerSettings = GetDefaultSerializerSettings();
 
@@ -56,9 +58,26 @@ namespace CCEnvs.Saves
             set => serializerSettings = value ?? GetDefaultSerializerSettings();
         }
 
-        public static IReadOnlyDictionary<Type, IFactory<string, object>> TypeFactories => typeFactories;
+        public static IReadOnlyDictionary<Type, TypeFactory> TypeFactories => typeFactories;
+
+        public static IReadOnlyDictionary<Type, TypeDestructor> TypeDestructors => typeDestructors;
 
         public static SaveObjectRestorer ObjectRestorer { get; } = new();
+
+        public static TypeDestructor DefaultTypeDestructor { get; } = (obj) =>
+        {
+            if (obj is IUtilizable utilizable)
+                utilizable.Utilize();
+            else if (obj is IDisposable disposable)
+                disposable.Dispose();
+
+#if UNITY_2017_1_OR_NEWER
+            if (obj.Is<UnityEngine.GameObject>(out var go))
+                UnityEngine.Object.Destroy(go);
+            else if (obj.Is<UnityEngine.Component>(out var cmp))
+                UnityEngine.Object.Destroy(cmp.gameObject);
+#endif
+        }
 
         internal static SemaphoreSlim IOSemaphore { get; } = new(MAX_IO_OPERATIONS);
 
@@ -156,22 +175,6 @@ namespace CCEnvs.Saves
             return UnregisterType(typeof(T));
         }
 
-        public static bool UnregisterTypeFactory(Type type) => typeFactories.Remove(type);
-        public static bool UnregisterTypeFactory<T>() => UnregisterTypeFactory(typeof(T));
-
-        public static IDisposable RegisterTypeFactory(Type type, IFactory<string, object> factory)
-        {
-            Guard.IsNotNull(type, nameof(type));
-            CC.Guard.IsNotNull(factory, nameof(factory));
-
-            typeFactories.Add(type, factory);
-            return CCDisposable.Create(type, type => UnregisterTypeFactory(type));
-        }
-        public static IDisposable RegisterTypeFactory<T>(IFactory<string, T> factory)
-        {
-            return RegisterTypeFactory(typeof(T), Factory.Create<IFactory<string, T>, string?, object>(factory, (factory, key) => factory.Create(key)!));
-        }
-
         public static SnapshotFactory ResolveConverter(Type type)
         {
             Guard.IsNotNull(type, nameof(type));
@@ -192,8 +195,158 @@ namespace CCEnvs.Saves
             return ResolveConverter(typeof(T));
         }
 
-        public static IFactory<string, object> ResolveTypeFactory(Type type) => typeFactories[type];
-        public static IFactory<string, T> ResolveTypeFactory<T>() => Factory.Create<IFactory<string, object>, string?, T>(typeFactories[typeof(T)], (factory, key) => (T)factory.Create(key));
+        public static bool TryResolveConverter(Type type, [NotNullWhen(true)] out SnapshotFactory? result)
+        {
+            Guard.IsNotNull(type, nameof(type));
+
+            result = ResolveConverter(type);
+            return true;
+        }
+        public static bool TryResolveConverter<T>([NotNullWhen(true)] out SnapshotFactory? result)
+        {
+            return TryResolveConverter(typeof(T), out result);
+        }
+
+        public static bool UnregisterTypeFactory(Type type) => typeFactories.Remove(type);
+        public static bool UnregisterTypeFactory<T>() => UnregisterTypeFactory(typeof(T));
+
+        public static IDisposable RegisterTypeFactory(Type type, TypeFactory factory)
+        {
+            Guard.IsNotNull(type, nameof(type));
+            Guard.IsNotNull(factory, nameof(factory));
+
+            typeFactories.Add(type, factory);
+            return CCDisposable.Create(type, type => UnregisterTypeFactory(type));
+        }
+        public static IDisposable RegisterTypeFactory<T>(TypeFactory<T> factory)
+        {
+            Guard.IsNotNull(factory, nameof(factory));
+
+            return RegisterTypeFactory(typeof(T), (key) => factory(key)!);
+        }
+
+        public static TypeFactory ResolveTypeFactory(Type type) => typeFactories[type];
+        public static TypeFactory<T> ResolveTypeFactory<T>() => (obj) => (T)ResolveTypeFactory(typeof(T))(obj);
+
+        public static bool TryResolveTypeFactory(Type type, [NotNullWhen(true)] out TypeFactory? result)
+        {
+            Guard.IsNotNull(type, nameof(type));
+            return typeFactories.TryGetValue(type, out result);
+        }
+        public static bool TryResolveTypeFactory<T>([NotNullWhen(true)] out TypeFactory<T>? result)
+        {
+            if (!TryResolveConverter(typeof(T), out var tResult))
+            {
+                result = null;
+                return false;
+            }
+
+            result = (obj) => (T)tResult(obj);
+            return true;
+        }
+
+        public static bool TryFindTypeFactory(Type type, [NotNullWhen(true)] out TypeFactory? result)
+        {
+            Guard.IsNotNull(type, nameof(type));
+
+            foreach (var factory in typeFactories)
+            {
+                if (factory.Key.IsType(type))
+                {
+                    result = factory.Value;
+                    return true;
+                }
+            }
+
+            result = null;
+            return false;
+        }
+        public static bool TryFindTypeFactory<T>([NotNullWhen(true)] out TypeFactory<T>? result)
+        {
+            if (!TryFindTypeFactory(typeof(T), out var tResult))
+            {
+                result = null;
+                return false;
+            }
+
+            result = (key) => (T)tResult(key);
+            return true;
+        }
+
+        public static bool UnregisterTypeDestructor(Type type) => typeFactories.Remove(type);
+        public static bool UnregisterTypeDestructor<T>() => UnregisterTypeDestructor(typeof(T));
+
+        public static IDisposable RegisterTypeDestructor(Type type, TypeDestructor destructor)
+        {
+            Guard.IsNotNull(type, nameof(type));
+            Guard.IsNotNull(destructor, nameof(destructor));
+
+            typeDestructors.Add(type, destructor);
+            return CCDisposable.Create(type, static type => UnregisterTypeDestructor(type));
+        }
+        public static IDisposable RegisterTypeDestructor<T>(TypeDestructor<T> destructor)
+        {
+            Guard.IsNotNull(destructor, nameof(destructor));
+            return RegisterTypeDestructor(typeof(T), obj => destructor((T)obj));
+        }
+
+        public static TypeDestructor ResolveTypeDestructor(Type type)
+        {
+            Guard.IsNotNull(type, nameof(type));
+
+            if (!typeDestructors.TryGetValue(type, out var destructor))
+                destructor = DefaultTypeDestructor;
+
+            return destructor;
+        }
+        public static TypeDestructor<T> ResolveTypeDestructor<T>()
+        {
+            return (obj) => ResolveTypeDestructor(typeof(T))(obj!);
+        }
+
+        public static bool TryResolveTypeDestructor(Type type, [NotNullWhen(true)] out TypeDestructor? result)
+        {
+            Guard.IsNotNull(type, nameof(type));
+
+            return typeDestructors.TryGetValue(type, out result);
+        }
+        public static bool TryResolveTypeDestructor<T>([NotNullWhen(true)] out TypeDestructor<T>? result)
+        {
+            if (!TryResolveTypeDestructor(typeof(T), out var tResult))
+            {
+                result = null;
+                return false;
+            }
+
+            result = (obj) => tResult(obj!);
+            return true;
+        }
+
+        public static bool TryFindTypeDestructor(Type type, [NotNullWhen(true)] out TypeDestructor? result)
+        {
+            foreach (var destructor in typeDestructors)
+            {
+                if (destructor.Key.IsType(type))
+                {
+                    result = destructor.Value;
+                    return true;
+                }
+            }
+
+            result = null;
+            return false;
+        }
+        public static bool TryFindTypeDestructor<T>([NotNullWhen(true)] out TypeDestructor<T> result)
+        {
+            if (!TryFindTypeDestructor(typeof(T), out var tResult))
+            {
+                result = null;
+                return false;
+            }
+
+            result = (obj) => tResult(obj!);
+            return true;
+        }
 
         private static JsonSerializerSettings GetDefaultSerializerSettings()
         {

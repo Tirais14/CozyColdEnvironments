@@ -114,14 +114,14 @@ namespace CCEnvs.Saves
         {
             Guard.IsNotNull(group, nameof(group));
 
-            return groupSaveDatas.Remove(group.Name, out saveData);
+            return groupSaveDatas.Remove(group.GetFullPath(), out saveData);
         }
 
         public bool RemoveSaveData(SaveGroup group)
         {
             Guard.IsNotNull(group, nameof(group));
 
-            return groupSaveDatas.Remove(group.Name);
+            return groupSaveDatas.Remove(group.GetFullPath());
         }
 
         public SaveObjectRestorer ClearSaveDatas()
@@ -283,12 +283,12 @@ namespace CCEnvs.Saves
             SaveGroup group
             )
         {
-            TryRestoreObject(objEv.Value, objEv.Key, group.Name);
+            TryRestoreObject(objEv.Value, objEv.Key, group.GetFullPath());
         }
 
         private void BindGroupObjectAdd(SaveGroup group)
         {
-            var disposables = groupDisposables.GetOrCreateNew(group.Name);
+            var disposables = groupDisposables.GetOrCreateNew(group.GetFullPath());
 
             group.ObservableObjects.ObserveDictionaryAdd(disposeToken)
                 .Subscribe(group, OnGroupObjectAdd)
@@ -298,12 +298,12 @@ namespace CCEnvs.Saves
         private void OnGroupLoaded(SaveGroup group)
         {
             foreach (var (key, obj) in group)
-                TryRestoreObject(obj, key, group.Name);
+                TryRestoreObject(obj, key, group.GetFullPath());
         }
 
         private void BindGroupLoaded(SaveGroup group)
         {
-            var disposables = groupDisposables.GetOrCreateNew(group.Name);
+            var disposables = groupDisposables.GetOrCreateNew(group.GetFullPath());
 
             group.Loader.ObserveLoadSaveData()
                 .Subscribe(group,
@@ -319,7 +319,7 @@ namespace CCEnvs.Saves
             var group = addEv.Value;
 
             BindGroupObjectAdd(group);
-            groupSaveDatas.Add(group.Name, group.SaveData);
+            groupSaveDatas.Add(group.GetFullPath(), group.SaveData);
             BindGroupLoaded(group);
         }
 
@@ -351,7 +351,7 @@ namespace CCEnvs.Saves
 
             foreach (var group in catalog)
             {
-                groupAddEv = new DictionaryAddEvent<string, SaveGroup>(group.Name, group);
+                groupAddEv = new DictionaryAddEvent<string, SaveGroup>(group.GetFullPath(), group);
 
                 OnCatalogGroupAdd(groupAddEv);
             }
@@ -393,10 +393,10 @@ namespace CCEnvs.Saves
         {
             var group = removeEv.Value;
 
-            if (groupDisposables.Remove(group.Name, out var disposables))
+            if (groupDisposables.Remove(group.GetFullPath(), out var disposables))
                 disposables.Dispose();
 
-            groupSaveDatas.Remove(group.Name);
+            groupSaveDatas.Remove(group.GetFullPath());
         }
 
         private void OnCatalogIncrementalGroupRemove(DictionaryRemoveEvent<string, SaveGroupIncremental> removeEv)
@@ -421,7 +421,7 @@ namespace CCEnvs.Saves
                 disposables.Dispose();
 
             foreach (var group in catalog)
-                OnCatalogGroupRemove(new DictionaryRemoveEvent<string, SaveGroup>(group.Name, group));
+                OnCatalogGroupRemove(new DictionaryRemoveEvent<string, SaveGroup>(group.GetFullPath(), group));
         }
 
         private void BindArchiveCatalogRemove(SaveArchive archive)
