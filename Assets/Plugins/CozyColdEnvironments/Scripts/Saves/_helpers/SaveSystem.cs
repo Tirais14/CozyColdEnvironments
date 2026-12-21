@@ -64,6 +64,8 @@ namespace CCEnvs.Saves
 
         public static SaveObjectRestorer ObjectRestorer { get; } = new();
 
+        public static SaveObjectCreator ObjectCreator { get; } = new();
+
         public static TypeDestructor DefaultTypeDestructor { get; } = (obj) =>
         {
             if (obj is IUtilizable utilizable)
@@ -249,6 +251,12 @@ namespace CCEnvs.Saves
         {
             Guard.IsNotNull(type, nameof(type));
 
+            if (TryResolveTypeFactory(type, out var resolved))
+            {
+                result = resolved;
+                return true;
+            }
+
             foreach (var factory in typeFactories)
             {
                 if (factory.Key.IsType(type))
@@ -324,6 +332,14 @@ namespace CCEnvs.Saves
 
         public static bool TryFindTypeDestructor(Type type, [NotNullWhen(true)] out TypeDestructor? result)
         {
+            Guard.IsNotNull(type, nameof(type));
+
+            if (TryResolveTypeDestructor(type, out var resolved))
+            {
+                result = resolved;
+                return true;
+            }
+
             foreach (var destructor in typeDestructors)
             {
                 if (destructor.Key.IsType(type))
@@ -336,7 +352,7 @@ namespace CCEnvs.Saves
             result = null;
             return false;
         }
-        public static bool TryFindTypeDestructor<T>([NotNullWhen(true)] out TypeDestructor<T> result)
+        public static bool TryFindTypeDestructor<T>([NotNullWhen(true)] out TypeDestructor<T>? result)
         {
             if (!TryFindTypeDestructor(typeof(T), out var tResult))
             {

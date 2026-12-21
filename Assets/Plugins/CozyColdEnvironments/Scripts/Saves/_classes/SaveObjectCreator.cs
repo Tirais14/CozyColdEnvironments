@@ -1,6 +1,7 @@
 using CCEnvs.Collections;
 using CCEnvs.Disposables;
 using CCEnvs.Threading;
+using CCEnvs.TypeMatching;
 using ObservableCollections;
 using R3;
 using System;
@@ -22,10 +23,18 @@ namespace CCEnvs.Saves
 
         private readonly Dictionary<(string GroupPath, string Key), object> objects = new();
 
+        private readonly ReactiveCommand<(string Key, object Instance)> onObjectCreatedCommand = new();
+
         public SaveObjectCreator()
         {
-
+            BindArchiveAdd();
+            BindArchiveRemove();
+            BindArchiveReplace();
+            BindArchivesClear();
         }
+
+        public Observable<(string Key, object Instance)> ObserveObjectCreated() => onObjectCreatedCommand;
+        public Observable<(string Key, T Instance)> ObserveObjectCreated<T>() => onObjectCreatedCommand.Where(x => x.Instance.Is<T>()).Select(x => (x.Key, (T)x.Instance));
 
         private int disposed;
         public void Dispose()
@@ -38,6 +47,13 @@ namespace CCEnvs.Saves
             archiveBindings.Values.DisposeEach();
             catalogBindings.Values.DisposeEach();
             groupBindings.Values.DisposeEach();
+            onObjectCreatedCommand.Dispose();
+        }
+
+        private void DestroyObject(object obj)
+        {
+            if (!SaveSystem.TryFindTypeDestructor(obj.GetType(), out var destructor))
+                destructor = SaveSystem.DefaultTypeDestructor;
         }
 
         private void OnSaveDataEntryAdd(DictionaryAddEvent<string, SaveEntry> ev, SaveGroup group)
@@ -50,6 +66,7 @@ namespace CCEnvs.Saves
             var obj = factory(ev.Key);
             group.RegisterObject(obj, ev.Key);
             objects.Add((group.GetFullPath(), ev.Key), obj);
+            onObjectCreatedCommand.Execute((ev.Key, obj));
         }
 
         private void OnSaveDataEntryRemove(DictionaryRemoveEvent<string, SaveEntry> ev, SaveGroup group)
@@ -57,12 +74,7 @@ namespace CCEnvs.Saves
             group.UnregisterObject(ev.Key);
 
             if (objects.Remove((group.GetFullPath(), ev.Key), out var obj))
-            {
-                if (!SaveSystem.TryFindTypeDestructor(ev.Value.Snapshot.TargetType, out var destructor))
-                    destructor = SaveSystem.DefaultTypeDestructor;
-
-                destructor(obj);
-            }
+                DestroyObject(obj);
         }
 
         private void OnSaveDataEntryReplace(DictionaryReplaceEvent<string, SaveEntry> ev, SaveGroup group)
@@ -138,6 +150,39 @@ namespace CCEnvs.Saves
         {
             SaveSystem.Archives.ObserveDictionaryRemove(disposeTokenSource.Token)
                 .Subscribe(OnArchiveRemove)
+                .AddTo(bindings);
+        }
+
+        private void OnArchveReplace(DictionaryReplaceEvent<string, SaveArchive> ev)
+        {
+            var removeEv = new DictionaryRemoveEvent<string, SaveArchive>(ev.Key, ev.OldValue);
+            OnArchiveRemove(removeEv);
+
+            var addEv = new DictionaryAddEvent<string, SaveArchive>(ev.Key, ev.NewValue);
+            OnArchiveAdd(addEv);
+        }
+
+        private void BindArchiveReplace()
+        {
+            SaveSystem.Archives.ObserveDictionaryReplace(disposeTokenSource.Token)
+                .Subscribe(OnArchveReplace)
+                .AddTo(bindings);
+        }
+
+        private void OnArchivesClear(Unit unit)
+        {
+            archiveBindings.Values.DisposeEach();
+            catalogBindings.Values.DisposeEach();
+            groupBindings.Values.DisposeEach();
+
+            foreach (var obj in objects)
+                DestroyObject(obj.Value);
+        }
+
+        private void BindArchivesClear()
+        {
+            SaveSystem.Archives.ObserveClear(disposeTokenSource.Token)
+                .Subscribe(OnArchivesClear)
                 .AddTo(bindings);
         }
     }
