@@ -43,7 +43,7 @@ namespace CCEnvs.Saves
         public void TryRestoreObject(
             object obj,
             string key,
-            string groupName,
+            string groupFullPath ,
             object? callbackState = null,
             Action<object?, bool>? callback = null
             )
@@ -64,9 +64,9 @@ namespace CCEnvs.Saves
                 return;
             }
 
-            if (groupName.IsNull())
+            if (groupFullPath.IsNull())
             {
-                this.PrintError($"Argument: {nameof(groupName)} is null");
+                this.PrintError($"Argument: {nameof(groupFullPath)} is null");
                 callback?.Invoke(callbackState, false);
                 return;
             }
@@ -79,7 +79,7 @@ namespace CCEnvs.Saves
                         lazyObjectRestorer.TryEnqueue(
                             monoBeh,
                             key,
-                            groupName,
+                            groupFullPath,
                             callbackState,
                             callback
                             );
@@ -88,7 +88,7 @@ namespace CCEnvs.Saves
 #endif
                 default:
                     {
-                        var isRestored = TryRestoreObjectCore(obj, key, groupName);
+                        var isRestored = TryRestoreObjectCore(obj, key, groupFullPath);
 
                         try
                         {

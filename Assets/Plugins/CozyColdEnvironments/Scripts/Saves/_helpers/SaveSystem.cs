@@ -79,7 +79,7 @@ namespace CCEnvs.Saves
             else if (obj.Is<UnityEngine.Component>(out var cmp))
                 UnityEngine.Object.Destroy(cmp.gameObject);
 #endif
-        }
+        };
 
         internal static SemaphoreSlim IOSemaphore { get; } = new(MAX_IO_OPERATIONS);
 
