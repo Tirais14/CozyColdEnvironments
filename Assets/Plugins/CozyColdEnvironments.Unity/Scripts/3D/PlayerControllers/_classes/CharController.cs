@@ -135,6 +135,7 @@ namespace CCEnvs.UnityX.D3
         public void MoveTo(Vector3 target)
         {
             targetPoint = target;
+            IsMoveToCompleted = false;
         }
 
         public void StopMoveTo()
