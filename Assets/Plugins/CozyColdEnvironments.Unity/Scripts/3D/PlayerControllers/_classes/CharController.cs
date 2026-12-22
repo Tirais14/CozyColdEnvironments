@@ -196,7 +196,7 @@ namespace CCEnvs.UnityX.D3
             if (IsGrounded && velocity.y < 0f)
                 velocity.y = -2f;
 
-            if (moveDirection != Vector3.zero)
+            if (targetPoint.HasValue || moveDirection != Vector3.zero)
                 ApplyMoveDirection();
 
             if (jumpRequested)
@@ -234,7 +234,7 @@ namespace CCEnvs.UnityX.D3
 
             var previousPos = cTransform.position;
             core.Move(motion);
-            lastTravelDistance.Value = previousPos - cTransform.position;
+            lastTravelDistance.Value = cTransform.position - previousPos;
         }
 
         private void ApplyGravity()
