@@ -55,6 +55,8 @@ namespace CCEnvs.UnityX.D3
         private Vector3 velocity;
         private Vector3 moveDirection;
 
+        private Vector3? targetPoint;
+
         private bool jumpRequested;
 
         [field: GetBySelf]
@@ -62,6 +64,7 @@ namespace CCEnvs.UnityX.D3
 
         public bool IsGrounded { get; private set; }
         public bool IsRunning { get; private set; }
+        public bool IsMoveToCompleted { get; private set; }
 
         public float RunSpeedModifier {
             get => runSpeedModifier;
@@ -128,6 +131,17 @@ namespace CCEnvs.UnityX.D3
         {
             moveDirection = dir;
         }
+
+        public void MoveTo(Vector3 target)
+        {
+            targetPoint = target;
+        }
+
+        public void StopMoveTo()
+        {
+            targetPoint = null;
+            IsMoveToCompleted = false;
+        } 
 
         public void MoveByInput(Vector2 inputValue)
         {
@@ -197,14 +211,30 @@ namespace CCEnvs.UnityX.D3
         private void ApplyMoveDirection()
         {
             var dir = ResolveDirection(moveDirection);
-            var moveSpeed = ResolveMoveSpeed();
-            var motion = moveSpeed * Time.deltaTime * dir;
-            var preivousPos = cTransform.position;
+            var speed = ResolveMoveSpeed();
+            var motion = speed * Time.deltaTime * dir;
 
+            if (targetPoint.HasValue)
+            {
+                var toTarget = targetPoint.Value - cTransform.position;
+                toTarget.y = 0f;
+
+                if (toTarget.magnitude <= motion.magnitude)
+                {
+                    motion = toTarget;
+                    StopMoveTo();
+                    IsMoveToCompleted = true;
+                    moveDirection = Vector3.zero;
+                }
+                else
+                {
+                    motion = toTarget.normalized * motion.magnitude;
+                }
+            }
+
+            var previousPos = cTransform.position;
             core.Move(motion);
-
-            var travelDistance = preivousPos - cTransform.position;
-            lastTravelDistance.Value = travelDistance;
+            lastTravelDistance.Value = previousPos - cTransform.position;
         }
 
         private void ApplyGravity()

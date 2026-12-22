@@ -24,12 +24,16 @@ namespace CCEnvs
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsNull<T>([NotNullWhen(false)] this T? source)
+        public static bool IsNull<T>([NotNullWhen(false)] this T? source, bool strict = false, bool cached = true)
         {
             if (source is null)
                 return true;
+            else if (strict)
+                return false;
 
-            if (TypeCache<T>.IsValueType)
+            if (cached && TypeCache<T>.IsValueType)
+                return false;
+            else if (typeof(T).IsValueType)
                 return false;
 
             if (overrided is null)
@@ -46,29 +50,32 @@ namespace CCEnvs
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsNull<T>(
             [NotNullWhen(false)] this T? source,
-            [NotNullWhen(false)] out T? result
+            [NotNullWhen(false)] out T? result,
+            bool strict = false,
+            bool cached = true
             )
         {
             result = source;
-
-            return result.IsNull();
+            return result.IsNull(strict, cached);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsNotNull<T>([NotNullWhen(true)] this T? source)
+        public static bool IsNotNull<T>([NotNullWhen(true)] this T? source, bool strict = false, bool cached = true)
         {
-            return !source.IsNull();
+            return !source.IsNull(strict, cached);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsNotNull<T>(
             [NotNullWhen(true)] this T? source,
-            [NotNullWhen(true)] out T? result
+            [NotNullWhen(true)] out T? result,
+            bool cached = true,
+            bool strict = false
             )
         {
             result = source;
 
-            return result.IsNotNull();
+            return result.IsNotNull(strict, cached);
         }
 
         [OnInstallExecutable]

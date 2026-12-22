@@ -218,28 +218,28 @@ namespace CCEnvs
         public static class Guard
         {
             /// <exception cref="ArgumentNullException"></exception>
-            public static void IsNotNull<T>([NotNull] T? obj, string? paramName = null)
+            public static void IsNotNull<T>([NotNull] T? obj, string? paramName = null, bool strict = false, bool cached = true)
             {
-                if (obj.IsNull())
+                if (obj.IsNull(strict, cached))
                     throw new ArgumentNullException(paramName ?? "value");
             }
 
-            public static void IsNotNullTarget<T>([NotNull] T? obj)
+            public static void IsNotNullTarget<T>([NotNull] T? obj, bool strict = false, bool cached = true)
             {
                 IsNotNull(obj, "target");
             }
 
-            public static void IsNotNullSource<T>([NotNull] T? obj)
+            public static void IsNotNullSource<T>([NotNull] T? obj, bool strict = false, bool cached = true)
             {
                 IsNotNull(obj, "source");
             }
 
-            public static void IsNotNullState<T>([NotNull] T? obj)
+            public static void IsNotNullState<T>([NotNull] T? obj, bool strict = false, bool cached = true)
             {
                 IsNotNull(obj, "state");
             }
 
-            public static void IsNotNullInput<T>([NotNull] T? obj)
+            public static void IsNotNullInput<T>([NotNull] T? obj, bool strict = false, bool cached = true)
             {
                 IsNotNull(obj, "input");
             }
