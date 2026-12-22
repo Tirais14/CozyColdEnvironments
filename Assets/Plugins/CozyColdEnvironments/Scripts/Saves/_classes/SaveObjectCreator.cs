@@ -54,6 +54,8 @@ namespace CCEnvs.Saves
         {
             if (!SaveSystem.TryFindTypeDestructor(obj.GetType(), out var destructor))
                 destructor = SaveSystem.DefaultTypeDestructor;
+
+            destructor(obj);
         }
 
         private void OnSaveDataEntryAdd(DictionaryAddEvent<string, SaveEntry> ev, SaveGroup group)
