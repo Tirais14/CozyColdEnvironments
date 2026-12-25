@@ -31,8 +31,11 @@ namespace CCEnvs
             else if (strict)
                 return false;
 
-            if (cached && TypeCache<T>.IsValueType)
-                return false;
+            if (cached)
+            {
+                if (TypeCache<T>.IsValueType)
+                    return false;
+            }
             else if (typeof(T).IsValueType)
                 return false;
 
