@@ -96,5 +96,31 @@ namespace CCEnvs.Collections
 
             return items;
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static PooledList<T> ToListPooled<T>(this ICollection<T> source)
+        {
+            CC.Guard.IsNotNullSource(source);
+
+            var results = new PooledList<T>(source.Count);
+
+            foreach (var item in source)
+                results.Add(item);
+
+            return results;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static PooledList<T> ToListPooledReadOnly<T>(this IReadOnlyCollection<T> source)
+        {
+            CC.Guard.IsNotNullSource(source);
+
+            var results = new PooledList<T>(source.Count);
+
+            foreach (var item in source)
+                results.Add(item);
+
+            return results;
+        }
     }
 }
