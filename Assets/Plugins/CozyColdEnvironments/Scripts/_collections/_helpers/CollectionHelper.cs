@@ -122,5 +122,32 @@ namespace CCEnvs.Collections
 
             return results;
         }
+
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static PooledHashSet<T> ToHashSetPooled<T>(this ICollection<T> source)
+        {
+            CC.Guard.IsNotNullSource(source);
+
+            var results = new PooledHashSet<T>(source.Count);
+
+            foreach (var item in source)
+                results.Add(item);
+
+            return results;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static PooledHashSet<T> ToHashSetPooledReadOnly<T>(this IReadOnlyCollection<T> source)
+        {
+            CC.Guard.IsNotNullSource(source);
+
+            var results = new PooledHashSet<T>(source.Count);
+
+            foreach (var item in source)
+                results.Add(item);
+
+            return results;
+        }
     }
 }
