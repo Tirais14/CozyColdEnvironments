@@ -8,7 +8,7 @@ namespace CCEnvs.UnityX.Timers
 {
     [NotContainsInjectableComponents]
     public abstract class UnityTimer<T> : CCBehaviour, ITimer<T>
-        where T : struct, IEquatable<T>
+        where T : struct, IEquatable<T>, IComparable<T>
     {
         private ITimer<T> timer = null!;
 
@@ -85,6 +85,7 @@ namespace CCEnvs.UnityX.Timers
         public Func<T>? FixedUpdateSecondsDeltaTimeProvider { get; set; }
         public Func<T>? LateUpdateSecondsDeltaTimeProvider { get; set; }
 
+        public T TickDueTime { get => timer.TickDueTime; set => timer.TickDueTime = value; }
         public T MillisecondsElapsed => timer.MillisecondsElapsed;
         public T SecondsElapsed => timer.SecondsElapsed;
         public T MinutesElapsed => timer.MinutesElapsed;

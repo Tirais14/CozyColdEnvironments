@@ -4,12 +4,13 @@ using System;
 namespace CCEnvs.Timers
 {
     public interface ITimer<T>
-        where T : struct, IEquatable<T>
+        where T : struct, IEquatable<T>, IComparable<T>
     {
         event Action OnStart;
         event Action OnStop;
         event Action OnTick;
 
+        T TickDueTime { get; set; }
         T MillisecondsElapsed { get; }
         T SecondsElapsed { get; }
         T MinutesElapsed { get; }
