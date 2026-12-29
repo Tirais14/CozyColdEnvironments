@@ -61,6 +61,7 @@ namespace CCEnvs.Timers
             {
                 OnTick?.Invoke();
                 lastTickTime = default;
+                TickCount++;
             }
         }
 
