@@ -128,7 +128,7 @@ namespace CCEnvs.Collections
             return source;
         }
 
-        public static IList<T> ShuffleNonAlloc<T>(this IList<T> source)
+        public static IList<T> Shuffle<T>(this IList<T> source)
         {
             CC.Guard.IsNotNullSource(source);
 
@@ -155,7 +155,7 @@ namespace CCEnvs.Collections
             return source;
         }
 
-        public static IList<T> ShuffleNonAlloc<T>(this IList<T> source, int seed)
+        public static IList<T> Shuffle<T>(this IList<T> source, int seed)
         {
             CC.Guard.IsNotNullSource(source);
 
@@ -216,6 +216,48 @@ namespace CCEnvs.Collections
             }
 
             return false;
+        }
+
+        public static void Reverse<T>(this IList<T> list)
+        {
+            CC.Guard.IsNotNull(list, nameof(list), true, false);
+
+            if (list.IsReadOnly)
+                throw new ArgumentException(nameof(list));
+
+            int left = 0;
+            int right = list.Count - 1;
+
+            while (left < right)
+            {
+                (list[right], list[left]) = (list[left], list[right]);
+                left++;
+                right--;
+            }
+        }
+
+        public static T ExtractLast<T>(this IList<T> list)
+        {
+            CC.Guard.IsNotNull(list, nameof(list), true, false);
+
+            if (list.IsReadOnly)
+                throw new ArgumentException(nameof(list));
+
+            var item = list[^1];
+            list.RemoveAt(list.Count - 1);
+            return item;
+        }
+
+        public static T ExtractFirst<T>(this IList<T> list)
+        {
+            CC.Guard.IsNotNull(list, nameof(list), true, false);
+
+            if (list.IsReadOnly)
+                throw new ArgumentException(nameof(list));
+
+            var item = list[0];
+            list.RemoveAt(0);
+            return item;
         }
     }
 }
